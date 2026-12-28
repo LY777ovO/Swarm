@@ -1,13 +1,13 @@
 <p align="center"><img src="docs/media/logo.png" width="76" alt="Swarm"></p>
 <h1 align="center">Swarm</h1>
-<p align="center">Get your coding agents on the same project.</p>
+<p align="center">Multiple Codex accounts, one window, one project.</p>
 <p align="center"><a href="https://github.com/LY777ovO/Swarm/releases">Download</a> · <a href="docs/media/swarm-launch-30s.mp4">Watch the demo</a> · <a href="README.zh-CN.md">简体中文</a></p>
 
+## Hit the limit and switch accounts again?
+
+If you keep switching Codex accounts when you hit a limit, bring them into Swarm. Give one account the API and the other the tests. They can work on the same project at the same time, each with its own quota. You can follow both from one window.
+
 ![Swarm tracks parallel agents, a failed test, and a follow-up in the same task](docs/media/dispatch-en.gif)
-
-## Give both accounts something to do
-
-Give one Codex account the API and the other the UI. Both can work at once on the same PC, each with its own quota.
 
 Got a second PC? Open Swarm on both, connect with a code, and work on the same project. Follow the work and review commits from the host.
 

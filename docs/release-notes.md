@@ -1,8 +1,8 @@
 # Swarm 0.2.0 Preview
 
-One Codex account can handle the API while the other handles the UI. Got another PC? Open Swarm on both machines, connect with a code, and work on the same project together.
+Tired of switching Codex accounts every time one hits its limit? Add them to Swarm and work on the same project in parallel, each with its own quota. Got a second PC? Connect with a code and put it to work on the project too.
 
-双账号不用排队，一台电脑上就能同时开工。手边还有另一台电脑？两台都打开 Swarm，用连接码连上，就能一起做同一个项目。
+有几个 Codex 账号，还得额度一用完就来回切？加到 Swarm，一个改接口，一个补测试，各用各的额度。手边还有另一台电脑？用连接码加进来，也能一起做这个项目。
 
 [Windows connection guide](setup.md) · [macOS setup](macos.md)
 

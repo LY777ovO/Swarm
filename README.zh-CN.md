@@ -1,13 +1,13 @@
 <p align="center"><img src="docs/media/logo.png" width="76" alt="Swarm"></p>
 <h1 align="center">Swarm</h1>
-<p align="center">一个项目，叫上你的编程搭子一起做。</p>
+<p align="center">多个 Codex 账号，一个窗口，一起开工。</p>
 <p align="center"><a href="https://github.com/LY777ovO/Swarm/releases">下载安装</a> · <a href="docs/media/swarm-launch-30s.mp4">30 秒演示</a> · <a href="README.md">English</a></p>
 
+## 额度一用完，又得切账号？
+
+手上有好几个 Codex 账号，还得一个用完再切下一个？把它们都加到 Swarm，同一台电脑上就能一起做一个项目。一个改接口，一个补测试，各用各的额度，进度也在同一个窗口里看。
+
 ![Swarm 并行派发任务、跟进测试结果并处理需求变更](docs/media/dispatch.gif)
-
-## 两个账号，别让它们排队
-
-同一台电脑上，两个 Codex 账号可以同时干活。一个改接口，一个改页面，各用各的额度。你在一个窗口里看进度就行。
 
 手边还有一台电脑？两台都打开 Swarm，用连接码连上，就可以一起做同一个项目。各自改代码，回主机看结果。
 
