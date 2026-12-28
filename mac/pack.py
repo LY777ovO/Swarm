@@ -22,8 +22,8 @@ with TemporaryDirectory() as tmp:
         fat.extend(data)
         print(target,len(data))
 plist=plistlib.dumps(dict(CFBundleExecutable='Swarm',CFBundleName='Swarm',CFBundleIconFile='Swarm.icns',
- CFBundleIdentifier='app.swarm.desktop.preview',CFBundlePackageType='APPL',CFBundleVersion='3',
- CFBundleShortVersionString='0.2.1',LSMinimumSystemVersion='12.0',NSHighResolutionCapable=True,
+ CFBundleIdentifier='app.swarm.desktop.preview',CFBundlePackageType='APPL',CFBundleVersion='4',
+ CFBundleShortVersionString='0.2.2',LSMinimumSystemVersion='12.0',NSHighResolutionCapable=True,
  NSAppTransportSecurity=dict(NSAllowsLocalNetworking=True)))
 logo=(src/'docs/media/logo.png').read_bytes()
 icon=struct.pack('>4sI4sI',b'icns',16+len(logo),b'ic09',8+len(logo))+logo

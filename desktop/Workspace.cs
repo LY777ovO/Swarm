@@ -141,7 +141,7 @@ namespace SwarmDesktop
                 await Refresh(true);
                 if (screenshot == null) {
                     timer.Start();Observe(Discover);
-                    try{runtime.StartJoinedWorker();}catch(Exception error){Notify(error.Message,true);}
+                    try{runtime.StartJoinedWorker();}catch(Exception error){Notify(ActionError(error),true);}
                 }else if(preview=="add")await Discover();
                 await RefreshIdentities();
                 if (screenshot != null)
@@ -192,7 +192,7 @@ namespace SwarmDesktop
 
         bool refreshPending;
         async void ReadLatest(){
-            try{await ReadChat(false);}catch(Exception e){Notify(e.Message,true);}
+            try{await ReadChat(false);}catch(Exception e){Notify(ActionError(e),true);}
         }
         async Task Refresh(bool force)
         {
@@ -562,7 +562,7 @@ namespace SwarmDesktop
                 var section = Palette.Box(content, user ? Palette.Inset : Brushes.Transparent, Brushes.Transparent, 13, user ? 10 : 2);
                 section.Margin = new Thickness(user ? 38 : 0, 0, 0, page=="swarm"?13:18);
                 section.HorizontalAlignment = user ? HorizontalAlignment.Right : HorizontalAlignment.Stretch;
-                section.ContextMenu=Menu(Option("复制消息",delegate{Clipboard.SetText(text);}));
+                section.ContextMenu=Menu(Option("复制消息",delegate{CopyText(text);}));
                 transcript.Children.Add(section);
             }
             if (entries.Length == 0 && Chat(conversation).Thread.Length == 0)

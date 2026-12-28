@@ -46,7 +46,7 @@ namespace SwarmDesktop
                             else if (File.Exists(target)) runtime.OpenFolder(target);
                             else Alert("这个链接在本机不可用。");
                         }
-                        catch (Exception error) { Alert(error.Message); }
+                        catch (Exception error) { Alert(ActionError(error)); }
                     };
                     view.Inlines.Add(link);
                 }
@@ -73,7 +73,7 @@ namespace SwarmDesktop
                         if(runtime.JoinedWorkerRunning)runtime.PauseJoinedWorker();
                         else runtime.StartJoinedWorker();
                         RenderBoard();
-                    }catch(Exception error){Alert(error.Message);}
+                    }catch(Exception error){Alert(ActionError(error));}
                 });
                 var shortcuts=Horizontal(toggle);
                 if(live)shortcuts.Children.Add(Small(Ui.T("查看任务","View tasks"),delegate{
@@ -207,6 +207,7 @@ namespace SwarmDesktop
         }
         async Task AddDevice()
         {
+            if(!await EnsureLocalSetup(true))return;
             var info=await runtime.Admin("/api/lan-info",new{});
             var hosts=Data.List(info,"addresses").Select(Convert.ToString).ToArray();
             var active=Data.Text(info,"url");
@@ -241,15 +242,12 @@ namespace SwarmDesktop
             var form=Palette.Stack(Field(Ui.T("连接码","Connection code"),RoundedInput(code,"SW1-…")),hint);
             var button=Ui.T("复制连接码","Copy code");
             return Sheet(Ui.T("邀请电脑","Invite device"),detail,null,form,button,delegate{
-                try{
-                    if(copyCode!=null)copyCode(value);
-                    else System.Windows.Forms.Clipboard.SetDataObject(value,true,5,80);
-                    return "";
-                }catch(System.Runtime.InteropServices.ExternalException){
+                if(!TryCopyText(value,copyCode)){
                     code.Focus();code.SelectAll();
                     return Ui.T("剪贴板正在被占用。连接码已选中，稍后点「复制连接码」重试。",
                         "The clipboard is busy. The code is selected. Try Copy code again in a moment.");
                 }
+                return "";
             },delegate(Button copy){System.Windows.Automation.AutomationProperties.SetName(copy,button);});
         }
 
@@ -300,19 +298,24 @@ namespace SwarmDesktop
             return ok;
         }
 
+        string pendingLanCode="";
         async Task JoinHost()
         {
-            var code=Input(false);code.MaxLength=410;
+            var code=Input(false);code.MaxLength=410;code.Text=pendingLanCode;
             var targets=LocalLanTargets();
             LanTarget selected=targets.FirstOrDefault(t=>t.Id!=null)??targets[0];
-            if(!JoinHostSheet(targets,code,ref selected))return;
+            if(!JoinHostSheet(targets,code,ref selected)){pendingLanCode="";return;}
+            var invite=code.Text.Trim();
+            pendingLanCode=invite;
+            if(!await EnsureLocalSetup(true))return;
             if(selected.Id==null){
                 await ConnectLocalApp(selected.Driver);
                 var ready=LocalLanTargets().FirstOrDefault(t=>t.Driver==selected.Driver&&t.Id!=null);
                 if(ready==null)return;
                 selected=ready;
             }
-            await runtime.JoinLan(code.Text.Trim(),selected.Driver,selected.Id,selected.Profile);
+            await runtime.JoinLan(invite,selected.Driver,selected.Id,selected.Profile);
+            if(pendingLanCode==invite)pendingLanCode="";
             RenderBoard();
             Notify(ProviderTitle(selected.Driver)+Ui.T(" 已就位，主机现在可以给它派任务。"," is ready. Start a task from the host when you’re set."));
         }
@@ -383,7 +386,7 @@ namespace SwarmDesktop
             var args=file==null?"":name=="Claude Code"?"auth login":"login";
             var url=name=="TRAE"?"https://docs.trae.cn/cli_get-started-with-trae-cli":name=="Claude Code"?"https://code.claude.com/docs/en/setup":name=="Cursor"?"https://cursor.com/cli":"https://antigravity.google/download";
             try{System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(file??url,args){UseShellExecute=true,WorkingDirectory=runtime.Root});}
-            catch(Exception ex){Alert(ex.Message);}
+            catch(Exception ex){Alert(ActionError(ex));}
         }
 
         bool Prompt(string title,string detail,string field,UIElement form,string confirm,Func<string> validate=null){
@@ -539,8 +542,39 @@ namespace SwarmDesktop
         async Task Act(Func<Task> action)
         {
             try { await action(); }
-            catch (Exception error) { Alert(error.Message); }
+            catch (Exception error) { Alert(ActionError(error)); }
             await Refresh(true);
+        }
+        string ActionError(Exception error)
+        {
+            var windows=error as System.ComponentModel.Win32Exception;
+            if(windows!=null){
+                if(windows.NativeErrorCode==2||windows.NativeErrorCode==3)return Ui.T(
+                    "这一步需要的程序没有找到。重新打开「添加账号」检查该客户端，或重新解压完整的 Swarm 安装包。",
+                    "A required program was not found. Check the client under Add account, or extract the full Swarm ZIP again.");
+                if(windows.NativeErrorCode==1223)return Ui.T(
+                    "Windows 取消了安装授权。要继续配置，请重试并在系统弹窗中允许安装。",
+                    "Windows setup was cancelled. To continue, retry and approve the installer when prompted.");
+            }
+            if(error is FileNotFoundException||error is DirectoryNotFoundException)return Ui.T(
+                "这一步需要的文件或目录已不存在。请重新选择项目目录，或者解压完整的 Swarm 安装包。",
+                "A required file or folder is missing. Select the project folder again or extract the full Swarm ZIP.");
+            if(error is UnauthorizedAccessException)return Ui.T(
+                "Swarm 无法写入这个目录。请将安装包解压到自己的文件夹，或为项目选择可写入的目录。",
+                "Swarm cannot write to this folder. Extract Swarm into a user-owned folder, or choose a writable project directory.");
+            return error.Message;
+        }
+        static bool TryCopyText(string value,Action<string> copy=null)
+        {
+            try{
+                if(copy!=null)copy(value);
+                else System.Windows.Forms.Clipboard.SetDataObject(value,true,5,80);
+                return true;
+            }catch(System.Runtime.InteropServices.ExternalException){return false;}
+        }
+        void CopyText(string value)
+        {
+            if(!TryCopyText(value))Notify(Ui.T("剪贴板暂时被占用，请稍后再复制。","The clipboard is busy. Try copying again in a moment."),true);
         }
         void Alert(string text) { Notify(text,true); }
 

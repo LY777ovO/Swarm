@@ -1,42 +1,44 @@
 <p align="center"><img src="https://github.com/user-attachments/assets/5efa2b24-2e43-4e52-977f-33b55f678a0f" width="76" alt="Swarm"></p>
 <h1 align="center">Swarm</h1>
-<p align="center">Multiple Codex accounts, one window, one project.</p>
-<p align="center"><a href="https://github.com/LY777ovO/Swarm/releases/latest">Download</a> · <a href="docs/media/swarm-launch-30s.mp4">Watch the demo</a> · <a href="README.zh-CN.md">简体中文</a></p>
+<p align="center">多个 Codex 账号，一个窗口，一起开工。</p>
+<p align="center"><a href="https://github.com/SwarmOvo/Swarm/releases/latest">下载安装</a> · <a href="docs/media/swarm-launch-30s.mp4">30 秒演示</a> · <a href="README.en.md">English</a></p>
 
-## Hit the limit and switch accounts again?
+## 额度一用完，又得切账号？
 
-If you keep switching Codex accounts when you hit a limit, bring them into Swarm. Give one account the API and the other the tests. They can work on the same project at the same time, each with its own quota. You can follow both from one window.
+手上有好几个 Codex 账号，还得一个用完再切下一个？把它们都加到 Swarm，同一台电脑上就能一起做一个项目。一个改接口，一个补测试，各用各的额度，进度也在同一个窗口里看。
 
-<p align="center"><img width="550" alt="Two Codex accounts work at once on one PC, each with its own quota" src="https://github.com/user-attachments/assets/636af0fb-22e9-4d66-8b39-f2b02a8b6bcc"></p>
+<p align="center"><img width="550" alt="同一台电脑上的两个 Codex 账号同时开工，各自显示剩余额度" src="https://github.com/user-attachments/assets/e2def5c9-688f-49ba-aea7-b9a1ecd50294"></p>
 
-Got a second PC? Open Swarm on both, connect with a code, and work on the same project. Follow the work and review commits from the host.
+手边还有一台电脑？两台都打开 Swarm，用连接码连上，就可以一起做同一个项目。各自改代码，回主机看结果。
 
-<p align="center"><img width="550" alt="Two PCs connect with a code, work in parallel, and return commits to the host for review" src="https://github.com/user-attachments/assets/4734d6b6-3d3f-42d7-aa1c-d648cf596310"></p>
+<p align="center"><img width="550" alt="双机协作示意：用连接码配对，两台电脑并行改代码，提交回主机验收" src="https://github.com/user-attachments/assets/b098c9fc-bb1c-42fe-b90d-8b2136b99f29"></p>
 
-Start from a Codex chat and pick who helps out. Use Codex, Claude Code, Cursor, TRAE, Antigravity, an API like DeepSeek, or a local Ollama model. Change of plan? Just say so in the same chat.
+从一条 Codex 对话开始，挑几个适合的帮手。Codex、Claude Code、Cursor、TRAE、Antigravity、DeepSeek API 和 Ollama 本地模型都可以加入。做到一半想改主意？回原来的对话说一声。
 
 <details>
-<summary>See a task run in the app</summary>
+<summary>看看实际协作界面</summary>
 
-<p align="center"><img width="550" alt="Swarm tracks parallel agents, a failed test, and a follow-up in the same task" src="https://github.com/user-attachments/assets/adbbdbc6-145e-4a29-bff9-89ab310b76a2"></p>
+<p align="center"><img width="550" alt="Swarm 并行派发任务、跟进测试结果并处理需求变更" src="https://github.com/user-attachments/assets/69555386-1fa5-4b7f-93c1-f5a2191f2fc8"></p>
 
 </details>
 
-## Download
+## 下载开工
 
-| Platform | Package |
+| 平台 | 安装包 |
 | --- | --- |
-| Windows x64 | [Download for Windows](https://github.com/LY777ovO/Swarm/releases/latest/download/Swarm-Windows-x64.zip) |
-| macOS · Apple Silicon and Intel | [Download for macOS](https://github.com/LY777ovO/Swarm/releases/latest/download/Swarm-macOS-Universal.zip) · [Setup](docs/macos.md) |
+| Windows x64 | [下载 Windows 版](https://github.com/SwarmOvo/Swarm/releases/latest/download/Swarm-Windows-x64.zip) |
+| macOS · Apple Silicon 和 Intel | [下载 macOS 版](https://github.com/SwarmOvo/Swarm/releases/latest/download/Swarm-macOS-Universal.zip) · [安装指南](docs/macos.md) |
 
-On Windows, extract the full folder and open `Swarm.exe`. You’ll need Node.js 24+, Git, .NET Framework 4.8, and a signed-in Codex CLI on the host. Start from a project with at least one Git commit.
+Windows 解压整个目录后打开 `Swarm.exe`。首次连接时，缺少 Node.js、Git 或 Codex CLI 可以在 Swarm 里安装。Codex 登录仍在官方窗口完成。
 
-**Team up with another PC.** Put both Windows PCs on the same LAN or private network. Choose **Invite device** on the host and **Join host** on the second PC. Once you enter the code, pick an account from each PC when you start a task. [Connection guide](docs/setup.md)
+**两台电脑一起做。** 两台 Windows 电脑连到同一个局域网或私网。主机点「邀请电脑」，另一台点「加入主机」并填连接码。发任务时勾上两台电脑的账号就行。[连接指南](docs/setup.md)
 
-## Single-device benchmark
+**怎么交接？** 母蜂把任务和改动范围派给工蜂。Swarm 保存需求版本、任务进度和 Git 提交；同一工蜂重试时可以续跑原会话。工蜂各用自己的会话，项目进展和验收结果回到主机。
 
-<p align="center"><img width="520" alt="One account ran in 26.21 seconds with 38,935 tokens. Two accounts took 15.79 seconds and 31,772 tokens." src="https://github.com/user-attachments/assets/dd174cc6-b199-4040-b5c1-c000fcca2069"></p>
+## 同一个活儿，能快多少？
 
-The same task went from **26.21 s to 15.79 s (−39.7%)** and **38,935 to 31,772 tokens (−18.4%)**. One run per mode, with the same work orders and model. Both passed 10/10 checks. [Benchmark details](docs/release-notes.md#single-device-benchmark)
+<p align="center"><img width="520" alt="单账号 26.21 秒、38,935 token，双账号 15.79 秒、31,772 token" src="https://github.com/user-attachments/assets/8438ea68-3e3c-49b5-aefb-6b34946cb7fd"></p>
 
-Third-party icons from [Lobe Icons](https://github.com/lobehub/lobe-icons). [Icon license](desktop/icons/LICENSE).
+双账号并行后，耗时从 **26.21 秒降至 15.79 秒（−39.7%）**，token 从 **38,935 降至 31,772（−18.4%）**。同任务、同模型，每组各跑一次，均通过 10/10 项验收。[测试细节](docs/release-notes.md#同设备消耗测试)
+
+第三方图标来自 [Lobe Icons](https://github.com/lobehub/lobe-icons)。[图标许可](desktop/icons/LICENSE)。

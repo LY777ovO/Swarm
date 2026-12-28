@@ -1,0 +1,44 @@
+<p align="center"><img src="https://github.com/user-attachments/assets/5efa2b24-2e43-4e52-977f-33b55f678a0f" width="76" alt="Swarm"></p>
+<h1 align="center">Swarm</h1>
+<p align="center">Multiple Codex accounts, one window, one project.</p>
+<p align="center"><a href="https://github.com/SwarmOvo/Swarm/releases/latest">Download</a> · <a href="docs/media/swarm-launch-30s.mp4">Watch the demo</a> · <a href="README.md">简体中文</a></p>
+
+## Hit the limit and switch accounts again?
+
+If you keep switching Codex accounts when you hit a limit, bring them into Swarm. Give one account the API and the other the tests. They can work on the same project at the same time, each with its own quota. You can follow both from one window.
+
+<p align="center"><img width="550" alt="Two Codex accounts work at once on one PC, each with its own quota" src="https://github.com/user-attachments/assets/636af0fb-22e9-4d66-8b39-f2b02a8b6bcc"></p>
+
+Got a second PC? Open Swarm on both, connect with a code, and work on the same project. Follow the work and review commits from the host.
+
+<p align="center"><img width="550" alt="Two PCs connect with a code, work in parallel, and return commits to the host for review" src="https://github.com/user-attachments/assets/4734d6b6-3d3f-42d7-aa1c-d648cf596310"></p>
+
+Start from a Codex chat and pick who helps out. Use Codex, Claude Code, Cursor, TRAE, Antigravity, an API like DeepSeek, or a local Ollama model. Change of plan? Just say so in the same chat.
+
+<details>
+<summary>See a task run in the app</summary>
+
+<p align="center"><img width="550" alt="Swarm tracks parallel agents, a failed test, and a follow-up in the same task" src="https://github.com/user-attachments/assets/adbbdbc6-145e-4a29-bff9-89ab310b76a2"></p>
+
+</details>
+
+## Download
+
+| Platform | Package |
+| --- | --- |
+| Windows x64 | [Download for Windows](https://github.com/SwarmOvo/Swarm/releases/latest/download/Swarm-Windows-x64.zip) |
+| macOS · Apple Silicon and Intel | [Download for macOS](https://github.com/SwarmOvo/Swarm/releases/latest/download/Swarm-macOS-Universal.zip) · [Setup](docs/macos.md) |
+
+On Windows, extract the full folder and open `Swarm.exe`. Swarm can set up missing Node.js, Git and Codex CLI on first connection. Sign in to Codex in the provider window.
+
+**Team up with another PC.** Put both Windows PCs on the same LAN or private network. Choose **Invite device** on the host and **Join host** on the second PC. Once you enter the code, pick an account from each PC when you start a task. [Connection guide](docs/setup.md)
+
+**How handoffs work.** The lead assigns each worker a brief and a file scope. Swarm tracks requirement revisions, task progress and Git commits. A worker can resume its own session on retry. Progress and acceptance results return to the host.
+
+## Single-device benchmark
+
+<p align="center"><img width="520" alt="One account ran in 26.21 seconds with 38,935 tokens. Two accounts took 15.79 seconds and 31,772 tokens." src="https://github.com/user-attachments/assets/dd174cc6-b199-4040-b5c1-c000fcca2069"></p>
+
+The same task went from **26.21 s to 15.79 s (−39.7%)** and **38,935 to 31,772 tokens (−18.4%)**. One run per mode, with the same work orders and model. Both passed 10/10 checks. [Benchmark details](docs/release-notes.md#single-device-benchmark)
+
+Third-party icons from [Lobe Icons](https://github.com/lobehub/lobe-icons). [Icon license](desktop/icons/LICENSE).

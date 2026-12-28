@@ -307,7 +307,7 @@ namespace SwarmDesktop
                 foreach (var pair in updated) displayNames[pair.Key] = pair.Value;
                 RenderBoard();
             }
-            catch (Exception error) { Alert(error.Message); }
+            catch (Exception error) { Alert(ActionError(error)); }
         }
 
         FrameworkElement pinnedPreview,flyoutOrigin;

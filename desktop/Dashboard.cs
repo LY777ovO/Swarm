@@ -178,7 +178,9 @@ namespace SwarmDesktop
                 if(IsRemote(id))actions.Children.Add(PairingAction(id));
                 else if(!signed)actions.Children.Add(Small(Ui.T("登录","Sign in"),delegate{
                     CloseFlyout();
-                    try{if(Providers.Api(Driver(id)))Observe(delegate{return ConfigureApi(Driver(id),id);});else if(External(id))OpenClient(ClientName(id));else runtime.Login(AccountProfile(id));}catch(Exception e){Alert(e.Message);}
+                    if(Providers.Api(Driver(id)))Observe(delegate{return ConfigureApi(Driver(id),id);});
+                    else if(External(id))Observe(delegate{return ConnectLocalApp(Driver(id));});
+                    else Observe(delegate{return SignInAgain(id);});
                 }));
                 else if(Data.Online(Worker(slot)))actions.Children.Add(OneLine("执行端在线",12,Palette.Mint));
                 else actions.Children.Add(Small(Ui.T("启动执行端","Start worker"),async delegate{
@@ -352,7 +354,7 @@ namespace SwarmDesktop
                     row.Tag = key;
                     row.ContextMenu=Menu(Option("继续聊天",delegate{OpenChat(key,false);}),
                         (IsRemote(account)||External(account))?null:Option(Ui.T("发起协作","Start task"),delegate{Observe(delegate{return CreateSwarm(Chat(key));});}),
-                        Option("复制标题",delegate{Clipboard.SetText(title);}),
+                        Option("复制标题",delegate{CopyText(title);}),
                         Option(Ui.T("从列表移除","Remove from list"),delegate{if(conversation==key)CloseChat();HideItem("chat/"+key);}));
                     row.BorderBrush = Brushes.Transparent;
                     row.ToolTip = title + (path.Length > 0 ? "\n" + path : "");
@@ -402,7 +404,7 @@ namespace SwarmDesktop
                 card.Width=222;card.Height=92;card.Background=CardGlass();
                 card.Padding=new Thickness(14,10,14,11);
                 card.Margin=new Thickness(0,0,11,10);
-                card.ContextMenu=showHiddenTasks?Menu(Option("打开任务",delegate{OpenProject(id);}),Option("恢复到列表",delegate{HideItem("task/"+id,false);})):Menu(Option("打开任务",delegate{OpenProject(id);}),Option("复制名称",delegate{Clipboard.SetText(title);}),
+                card.ContextMenu=showHiddenTasks?Menu(Option("打开任务",delegate{OpenProject(id);}),Option("恢复到列表",delegate{HideItem("task/"+id,false);})):Menu(Option("打开任务",delegate{OpenProject(id);}),Option("复制名称",delegate{CopyText(title);}),
                     Option(Ui.T("从列表移除","Remove from list"),delegate{if(Confirm(Ui.T("从列表移除","Remove from list"),title+" 的工作记录和代码将保留。",Ui.T("移除","Remove")))HideItem("task/"+id);}));
                 AttachFlyout(card, delegate { return ActivityPreview(group, children, completed, running); }, true);
                 System.Windows.Automation.AutomationProperties.SetName(card, "打开任务 " + Data.Text(project, "title"));
@@ -491,7 +493,7 @@ namespace SwarmDesktop
             };
             row.Click+=delegate{InspectAssignment(title,delegate{return details(true);});};
             AttachFlyout(row,delegate{return details(false);},true);
-            row.ContextMenu=Menu(Option("复制任务说明",delegate{Clipboard.SetText(Data.Text(item,"brief",Data.Text(item,"title")));}));
+            row.ContextMenu=Menu(Option("复制任务说明",delegate{CopyText(Data.Text(item,"brief",Data.Text(item,"title")));}));
             return row;
         }
 
@@ -626,7 +628,7 @@ namespace SwarmDesktop
                 await runtime.Manager(reference.Thread, instruction, AccountProfile(reference.Account));
                 await runtime.Admin("/api/swarm-brief", new { workspace = created });
             }
-            catch (Exception error) { Alert(error.Message); }
+            catch (Exception error) { Alert(ActionError(error)); }
             await Refresh(true);
         }
 

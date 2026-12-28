@@ -128,6 +128,51 @@ namespace SwarmDesktop {
             .OrderBy(driver=>driver!="codex").ThenBy(AppTitle);
     }
     readonly HashSet<string> settingUp=new HashSet<string>();
+    bool configuringWindows;
+
+    async Task<bool> EnsureLocalSetup(bool needsGit=false)
+    {
+        try{runtime.CheckPackage();}
+        catch(InvalidOperationException error){
+            if(Confirm(Ui.T("安装文件不完整","Swarm files are missing"),error.Message,Ui.T("重新下载","Download Swarm")))
+                OpenSetupLink("https://github.com/SwarmOvo/Swarm/releases/latest/download/Swarm-Windows-x64.zip");
+            return false;
+        }
+        var missing=runtime.MissingWindowsTools(needsGit);
+        if(missing.Length==0){await runtime.WaitForHub();return true;}
+        if(configuringWindows)return false;
+        var names=string.Join(" · ",missing);
+        if(!runtime.CanInstallWindowsTools){
+            if(Confirm(Ui.T("先准备这台电脑","Set up this PC"),
+                Ui.T("缺少 ","Missing ")+names+Ui.T("。安装或更新微软的「应用安装程序」，回来就能一键配置。",". Install or update Microsoft App Installer to enable one-click setup."),
+                Ui.T("打开微软商店","Open Microsoft Store")))
+                OpenSetupLink("https://apps.microsoft.com/detail/9nblggh4nns1");
+            return false;
+        }
+        if(!Confirm(Ui.T("先准备这台电脑","Set up this PC"),
+            Ui.T("Swarm 会安装 ","Swarm will install ")+names+Ui.T("，装好后继续刚才的操作。",", then continue where you left off."),
+            Ui.T("安装并继续","Install and continue")))return false;
+        configuringWindows=true;
+        Notify(Ui.T("正在配置 ","Setting up ")+names+"…",persistent:true);
+        var setupNotice=notice;
+        try{
+            await runtime.InstallWindowsTools(needsGit);
+            await runtime.WaitForHub();
+            return true;
+        }finally{
+            configuringWindows=false;
+            if(notice==setupNotice)CloseNotice();
+        }
+    }
+
+    void OpenSetupLink(string url)
+    {
+        try{Process.Start(new ProcessStartInfo(url){UseShellExecute=true});}
+        catch(System.ComponentModel.Win32Exception){
+            Notify(Ui.T("浏览器没有打开。请访问 ","Could not open the browser. Visit ")+url,true);
+        }
+    }
+
     static bool HasSetupInstaller(string driver){return driver=="claude"||driver=="cursor";}
     IDictionary<string,object> LocalProbe(string driver){
         IDictionary<string,object> info;
@@ -149,6 +194,7 @@ namespace SwarmDesktop {
         if(driver=="codex"){await AddCodexProfile("Codex",false);return;}
         if(!settingUp.Add(driver))return;
         try{
+            if(!await EnsureLocalSetup())return;
             var login=await runtime.ClientCheck(driver);
             if(!Data.Flag(login,"installed")){
                 if(!HasSetupInstaller(driver)){OpenClient(ProviderTitle(driver));return;}
@@ -195,7 +241,7 @@ namespace SwarmDesktop {
         string app;
         if(!desktopApps.TryGetValue(driver,out app)){Alert(Ui.T("未找到应用，请重新检测","App not found. Try scanning again."));return;}
         try{Process.Start(new ProcessStartInfo("explorer.exe",@"shell:AppsFolder\"+app){UseShellExecute=true});}
-        catch(Exception e){Alert(e.Message);}
+        catch(Exception e){Alert(ActionError(e));}
     }
     bool restoringWorkspace;
     DateTime nextWorkspaceRecovery;
@@ -294,7 +340,7 @@ namespace SwarmDesktop {
         var list=new WrapPanel();
         foreach(var slot in saved){
             var label=slot.Value.Split(new[]{" · "},2,StringSplitOptions.None);
-            var sub=RedundantProfile()!=null?Ui.T("恢复到独立配置","Restore separate login"):Ui.T("使用独立登录","Sign in separately");
+                var sub=RedundantProfile()!=null?Ui.T("恢复到独立配置","Restore separate login"):Ui.T("使用独立登录","Sign in separately");
             var title=CompactTeam(label.Length==2?label[1]:"Codex",slot.Key);
             if(displayNames.ContainsKey("account/"+slot.Key))title=displayNames["account/"+slot.Key];
             var icon=ProviderBadge();
@@ -340,27 +386,64 @@ namespace SwarmDesktop {
         root.Children.Add(list);
     }
     async Task AddCodexProfile(string label,bool saved=true){
-        if(!Confirm(Ui.T("添加 Codex 账号","Add a Codex account"),saved?Ui.T("请在登录页选 ","On the sign-in page, select ")+label+Ui.T("。手头这个账号会继续在线。",". Your current workspace stays connected."):Ui.T("在登录页选账号和工作区。加好以后，两个账号就能一起干活。","Pick an account and workspace on the sign-in page. Once it’s added, both accounts can work at once."),Ui.T("前往登录","Sign in")))return;
+        if(settingUp.Contains("codex"))return;
+        if(runtime.HasCodex&&!Confirm(Ui.T("添加 Codex 账号","Add a Codex account"),saved?Ui.T("请在登录页选 ","On the sign-in page, select ")+label+Ui.T("。手头这个账号会继续在线。",". Your current workspace stays connected."):Ui.T("在登录页选账号和工作区。","Pick an account and workspace on the sign-in page."),Ui.T("前往登录","Sign in")))return;
         var id="agent-"+Guid.NewGuid().ToString("N").Substring(0,7);
         var profile="local-"+id.Substring(6);
         await RegisterAfterLogin(id,profile,label);
     }
-    async Task RegisterAfterLogin(string id,string profile,string label){
-        await Act(async delegate{
-            using(var login=runtime.Login(profile)){
-                Notify(Ui.T("请在 Codex 中选择工作区，登录后会自动添加","Choose a workspace in Codex. It will be added after sign-in."));
+
+    async Task<bool> PrepareCodex()
+    {
+        if(!await EnsureLocalSetup())return false;
+        if(runtime.HasCodex)return true;
+        if(!Confirm(Ui.T("设置 Codex","Set up Codex"),
+            Ui.T("这台电脑还没有 Codex CLI。Swarm 会从官方 npm 源下载到自己的目录，然后打开登录。",
+                "Codex CLI is missing. Swarm will install it from the official npm registry into its own folder, then open sign-in."),
+            Ui.T("安装并登录","Install and sign in")))return false;
+        Notify(Ui.T("正在下载并安装 Codex CLI，完成后会打开登录。","Downloading Codex CLI. Sign-in will open when setup finishes."),persistent:true);
+        var setupNotice=notice;
+        try{await runtime.InstallCodex();}
+        finally{if(notice==setupNotice)CloseNotice();}
+        return true;
+    }
+
+    async Task SignInAgain(string id)
+    {
+        if(!settingUp.Add("codex"))return;
+        try{
+            if(!await PrepareCodex())return;
+            using(var login=runtime.Login(AccountProfile(id))){
                 await Task.Run(()=>login.WaitForExit());
-                if(login.ExitCode!=0){Notify(Ui.T("登录未完成，未添加账号","Sign-in cancelled. No account was added."));return;}
+                if(login.ExitCode!=0)throw new InvalidOperationException(Ui.T(
+                    "Codex 登录没有完成。请重新打开官方登录窗口再试。",
+                    "Codex sign-in did not finish. Reopen the provider sign-in window and try again."));
             }
-            var info=await runtime.Identity(profile,true);
-            if(!Data.Flag(info,"authenticated"))throw new InvalidOperationException(Ui.T("未确认登录，未添加账号","Could not confirm sign-in. No account was added."));
-            if(Data.Text(info,"loginKey").Length==64&&identities.Values.Any(v=>LoginKey(v)==LoginKey(info))){
-                Notify(Ui.T("已连接相同工作区。添加其他 Team 时，请在登录页切换工作区。","Already connected. Select a different workspace at sign-in."));return;
-            }
-            await runtime.Admin("/api/roster",new{action="add",kind="agents",id,label=label.Length>50?label.Substring(0,50):label,device="local",profile,driver="codex"});
-            identities[id]=info;nextIdentities=DateTimeOffset.MinValue;
-        });
-        await RefreshIdentities();
+            nextIdentities=DateTimeOffset.MinValue;
+            await RefreshIdentities();
+        }finally{settingUp.Remove("codex");}
+    }
+
+    async Task RegisterAfterLogin(string id,string profile,string label){
+        if(!settingUp.Add("codex"))return;
+        try{
+            await Act(async delegate{
+                if(!await PrepareCodex())return;
+                using(var login=runtime.Login(profile)){
+                    Notify(Ui.T("请在 Codex 中选择工作区，登录后会自动添加","Choose a workspace in Codex. It will be added after sign-in."));
+                    await Task.Run(()=>login.WaitForExit());
+                    if(login.ExitCode!=0){Notify(Ui.T("登录未完成，未添加账号","Sign-in cancelled. No account was added."));return;}
+                }
+                var info=await runtime.Identity(profile,true);
+                if(!Data.Flag(info,"authenticated"))throw new InvalidOperationException(Ui.T("未确认登录，未添加账号","Could not confirm sign-in. No account was added."));
+                if(Data.Text(info,"loginKey").Length==64&&identities.Values.Any(v=>LoginKey(v)==LoginKey(info))){
+                    Notify(Ui.T("已连接相同工作区。添加其他 Team 时，请在登录页切换工作区。","Already connected. Select a different workspace at sign-in."));return;
+                }
+                await runtime.Admin("/api/roster",new{action="add",kind="agents",id,label=label.Length>50?label.Substring(0,50):label,device="local",profile,driver="codex"});
+                identities[id]=info;nextIdentities=DateTimeOffset.MinValue;
+            });
+            await RefreshIdentities();
+        }finally{settingUp.Remove("codex");}
     }
     async Task AddAgent(){
         var panel=Palette.Stack();

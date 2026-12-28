@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.ComponentModel;
 using System.Diagnostics;
 using System.Globalization;
 using System.IO;
@@ -129,16 +130,15 @@ namespace SwarmDesktop
             Directory.CreateDirectory(area);
             var trust=Path.Combine(area,"host.pem");
             File.WriteAllText(trust,Data.Text(profile,"cert"),new UTF8Encoding(false));
-            var args=Quoted(Path.Combine(root,"cli.mjs"))+" worker --id "+id+" --url "+Quoted(url.AbsoluteUri)+
+            var args=Quoted(CliScript())+" worker --id "+id+" --url "+Quoted(url.AbsoluteUri)+
                 " --driver "+driver+" --account "+Quoted(Providers.Name(driver))+" --desktop-session yes --viewer-port 4383";
             if(driver=="codex"){
                 var selected=Data.Text(profile,"profile");
                 var location=selected.Length==0?Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile),".codex"):Profile(selected);
-                args+=" --codex "+Quoted(CodexBinary())+" --codex-home "+Quoted(location);
+                args+=" --codex "+Quoted(RequireCodex())+" --codex-home "+Quoted(location);
             }
-            var start=new ProcessStartInfo("node.exe",args){
-                WorkingDirectory=root,UseShellExecute=false,CreateNoWindow=true,RedirectStandardInput=true
-            };
+            var start=NodeStart(args);
+            start.RedirectStandardInput=true;
             foreach(var key in new[]{"OPENAI_API_KEY","DEEPSEEK_API_KEY","SWARM_API_KEY","SWARM_API_BASE"})start.EnvironmentVariables.Remove(key);
             if(Providers.Api(driver)){
                 var config=Providers.Read(driver,slot);
@@ -161,7 +161,11 @@ namespace SwarmDesktop
 
         internal async Task<IDictionary<string, object>> Admin(string path, object payload)
         {
-            var config = Data.Map(json.DeserializeObject(File.ReadAllText(Path.Combine(root, ".swarm", "access.json"))));
+            var access=Path.Combine(root,".swarm","access.json");
+            if(!File.Exists(access))throw new InvalidOperationException(Ui.T(
+                "当前 Swarm 的本机服务还没准备好。如果托盘里还有旧版 Swarm，请先退出旧版，再打开当前版本。",
+                "This Swarm installation has not started its local service. Quit any older copy from the system tray, then reopen this one."));
+            var config = Data.Map(json.DeserializeObject(File.ReadAllText(access)));
             using (var request = new HttpRequestMessage(HttpMethod.Post, "http://127.0.0.1:4381" + path))
             {
                 request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", Data.Text(config, "admin"));
@@ -206,9 +210,8 @@ namespace SwarmDesktop
         {
             ProcessStartInfo start;
             if(driver=="claude"){
-                var alias=Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"Microsoft","WindowsApps","winget.exe");
-                start=new ProcessStartInfo(File.Exists(alias)?alias:"winget.exe",
-                    "install --id Anthropic.ClaudeCode --exact --source winget --accept-source-agreements --accept-package-agreements --disable-interactivity");
+                await InstallWindowsPackage("Anthropic.ClaudeCode","Claude Code");
+                return;
             }else if(driver=="cursor"){
                 const string command="$ErrorActionPreference='Stop'; $response=Invoke-WebRequest -UseBasicParsing -Uri 'https://cursor.com/install?win32=true'; & ([ScriptBlock]::Create($response.Content))";
                 var argument=Convert.ToBase64String(Encoding.Unicode.GetBytes(command));
@@ -220,18 +223,17 @@ namespace SwarmDesktop
             start.CreateNoWindow=true;
             using(var process=Process.Start(start)){
                 await Task.Run(()=>process.WaitForExit());
-                if(process.ExitCode!=0)throw new InvalidOperationException(
-                    Ui.T("安装未完成，退出码 ","Installation failed with exit code ")+process.ExitCode);
+                if(process.ExitCode!=0)throw new InvalidOperationException(Ui.T(
+                    "Cursor CLI 安装没有完成。请检查能否访问 cursor.com，再点连接重试。",
+                    "Cursor CLI setup did not finish. Check access to cursor.com, then try Connect again."));
             }
         }
 
         internal async Task LoginClientTool(string driver,bool useConsole=false)
         {
             if(driver!="claude"&&driver!="cursor")throw new ArgumentException("Unsupported login");
-            var start=new ProcessStartInfo("node.exe",Quoted(Path.Combine(root,"cli.mjs"))+" client-login --driver "+driver+
-                (driver=="claude"&&useConsole?" --console yes":"")){
-                WorkingDirectory=root,UseShellExecute=false,CreateNoWindow=false
-            };
+            var start=NodeStart(Quoted(CliScript())+" client-login --driver "+driver+
+                (driver=="claude"&&useConsole?" --console yes":""),true);
             foreach(var key in new[]{"SWARM_CLIENT_EXECUTABLE","SWARM_CLAUDE_DIR"})start.EnvironmentVariables.Remove(key);
             using(var process=Process.Start(start)){
                 await Task.Run(()=>process.WaitForExit());
@@ -249,15 +251,14 @@ namespace SwarmDesktop
         }
 
         internal async Task<IDictionary<string,object>> Turn(string thread,string profile,object request,Func<IDictionary<string,object>,bool> ask,Action<string> opened,Action<string> delta,Action<string> activity){
-            var args=Quoted(Path.Combine(root,"cli.mjs"))+" chat-turn --codex "+Quoted(CodexBinary());
+            var args=Quoted(CliScript())+" chat-turn --codex "+Quoted(RequireCodex());
             if(!String.IsNullOrEmpty(thread)){
                 if(!System.Text.RegularExpressions.Regex.IsMatch(thread,"^[a-fA-F0-9-]{36}$"))throw new InvalidOperationException("会话标识无效");
                 args+=" --thread "+thread;
             }
             if(!String.IsNullOrEmpty(profile))args+=" --codex-home "+Quoted(Profile(profile));
-            var info=new ProcessStartInfo("node.exe",args){WorkingDirectory=root,UseShellExecute=false,CreateNoWindow=true,
-                RedirectStandardInput=true,RedirectStandardOutput=true,RedirectStandardError=true,
-                StandardOutputEncoding=Encoding.UTF8,StandardErrorEncoding=Encoding.UTF8};
+            var info=NodeStart(args);
+            CaptureNodeOutput(info);
             info.EnvironmentVariables["SWARM_HOME"]=Path.Combine(root,".swarm");
             using(var proc=Process.Start(info)){
                 var error=proc.StandardError.ReadToEndAsync();
@@ -288,16 +289,12 @@ namespace SwarmDesktop
             if ((operation == "manager-history" || operation == "manager-send" || !String.IsNullOrEmpty(thread)) &&
                 !System.Text.RegularExpressions.Regex.IsMatch(thread ?? "", @"^[a-f0-9-]{36}$", System.Text.RegularExpressions.RegexOptions.IgnoreCase))
                 throw new InvalidOperationException("工作区尚未绑定原对话。");
-            var args = Quoted(Path.Combine(root, "cli.mjs")) + " " + operation;
-            if(!operation.StartsWith("client-check"))args+=" --codex "+Quoted(CodexBinary());
+            var args = Quoted(CliScript()) + " " + operation;
+            if(operation!="join-lan"&&!operation.StartsWith("client-check"))args+=" --codex "+Quoted(RequireCodex());
             if (!String.IsNullOrEmpty(thread)) args += " --thread " + thread;
             if (!String.IsNullOrEmpty(profile)) args += " --codex-home " + Quoted(Profile(profile));
-            var info = new ProcessStartInfo("node.exe", args)
-            {
-                WorkingDirectory = root, UseShellExecute = false, CreateNoWindow = true,
-                RedirectStandardOutput = true, RedirectStandardError = true, RedirectStandardInput = true,
-                StandardOutputEncoding = Encoding.UTF8, StandardErrorEncoding = Encoding.UTF8
-            };
+            var info=NodeStart(args);
+            CaptureNodeOutput(info);
             info.EnvironmentVariables["SWARM_HOME"] = Path.Combine(root, ".swarm");
             if(clientId!=null)SetClient(info,operation.Split(' ').Last(),clientId);
             using (var proc = Process.Start(info))
@@ -346,12 +343,8 @@ namespace SwarmDesktop
         }
         Process StartCli(string arguments,string driver=null,string slot=null)
         {
-            var cli = Path.Combine(root, "cli.mjs");
-            if (!File.Exists(cli)) throw new InvalidOperationException("请将 Swarm.exe 放在 Swarm 项目目录。");
-            var settings = new ProcessStartInfo("node.exe", Quoted(cli) + " " + arguments)
-            {
-                WorkingDirectory = root, UseShellExecute = false, CreateNoWindow = true
-            };
+            var cli = CliScript();
+            var settings=NodeStart(Quoted(cli)+" "+arguments);
             settings.EnvironmentVariables["SWARM_HOME"] = Path.Combine(root, ".swarm");
             foreach(var k in new[]{"OPENAI_API_KEY","DEEPSEEK_API_KEY","SWARM_API_KEY","SWARM_API_BASE"})settings.EnvironmentVariables.Remove(k);
             if(Providers.Api(driver)){
@@ -365,7 +358,6 @@ namespace SwarmDesktop
         {
             if (hub != null && !hub.HasExited) return;
             if (DateTimeOffset.UtcNow - lastLaunch < TimeSpan.FromSeconds(12)) return;
-            lastLaunch = DateTimeOffset.UtcNow;
             var state = Path.Combine(root, ".swarm");
             var cert = Path.Combine(state, "tls", "hub.pem");
             var key = Path.Combine(state, "tls", "hub.key");
@@ -377,10 +369,12 @@ namespace SwarmDesktop
                 if (Uri.TryCreate(Data.Text(config, "url"), UriKind.Absolute, out url) && url.Scheme == "https" && HasAddress(url.Host))
                 {
                     hub = StartCli("hub --bind " + url.Host + " --port " + url.Port + " --local-port 4381 --cert " + Quoted(cert) + " --key " + Quoted(key));
+                    lastLaunch=DateTimeOffset.UtcNow;
                     return;
                 }
             }
             hub = StartCli("hub");
+            lastLaunch=DateTimeOffset.UtcNow;
         }
 
         static bool HasAddress(string host)
@@ -389,15 +383,143 @@ namespace SwarmDesktop
                 .Any(item => item.Address.ToString() == host);
         }
 
+        string CliScript()
+        {
+            var cli=Path.Combine(root,"cli.mjs");
+            if(!File.Exists(cli)||!File.Exists(Path.Combine(root,"lib","hub.mjs"))||
+                !File.Exists(Path.Combine(root,"demo","sample.mjs")))throw new InvalidOperationException(Ui.T(
+                "Swarm 安装文件不完整。请解压整个 ZIP，再从解压后的目录打开 Swarm.exe。",
+                "Swarm is missing files. Extract the entire ZIP, then open Swarm.exe from the extracted folder."));
+            return cli;
+        }
+
+        static string FindOnPath(string executable)
+        {
+            var folders=(Environment.GetEnvironmentVariable("PATH")??"").Split(';')
+                .Select(folder=>folder.Trim().Trim('"')).Where(Path.IsPathRooted);
+            return folders.Select(folder=>Path.Combine(folder,executable)).FirstOrDefault(File.Exists);
+        }
+
+        internal void CheckPackage(){CliScript();}
+
+        internal void CheckLocalRuntime()
+        {
+            CliScript();
+            RequireNode();
+        }
+
+        static string NodeBinary()
+        {
+            var installed=Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles),"nodejs","node.exe");
+            if(File.Exists(installed))return installed;
+            return FindOnPath("node.exe");
+        }
+
+        static string GitBinary()
+        {
+            var git=FindOnPath("git.exe");
+            if(git!=null)return git;
+            var system=Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles),"Git","cmd","git.exe");
+            var user=Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"Programs","Git","cmd","git.exe");
+            return File.Exists(system)?system:File.Exists(user)?user:null;
+        }
+
+        internal string[] MissingWindowsTools(bool git)
+        {
+            var missing=new List<string>();
+            if(NodeBinary()==null)missing.Add("Node.js");
+            if(git&&GitBinary()==null)missing.Add("Git");
+            return missing.ToArray();
+        }
+
+        internal async Task InstallWindowsTools(bool git)
+        {
+            if(NodeBinary()==null)await InstallWindowsPackage("OpenJS.NodeJS.LTS","Node.js");
+            if(git&&GitBinary()==null)await InstallWindowsPackage("Git.Git","Git");
+            var remaining=MissingWindowsTools(git);
+            if(remaining.Length>0)throw new InvalidOperationException(string.Join("、",remaining)+Ui.T(
+                " 安装后仍未识别。请重新打开 Swarm，再检查一次。"," could not be detected after setup. Reopen Swarm and try again."));
+        }
+
+        static string WinGetBinary()
+        {
+            var alias=Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"Microsoft","WindowsApps","winget.exe");
+            return File.Exists(alias)?alias:FindOnPath("winget.exe");
+        }
+
+        internal bool CanInstallWindowsTools { get { return WinGetBinary()!=null; } }
+
+        async Task InstallWindowsPackage(string package,string name)
+        {
+            var winget=WinGetBinary();
+            var help=Ui.T("Windows 无法自动配置 ","Windows could not set up ")+name+Ui.T(
+                "。请更新微软的「应用安装程序」，然后重试。",". Update Microsoft App Installer and retry.");
+            if(winget==null)throw new InvalidOperationException(help);
+            var settings=new ProcessStartInfo(winget,"install --id "+package+
+                " --exact --source winget --silent --accept-source-agreements --accept-package-agreements --disable-interactivity"){
+                WorkingDirectory=root,UseShellExecute=false,CreateNoWindow=true
+            };
+            try{
+                using(var process=Process.Start(settings)){
+                    await Task.Run(()=>process.WaitForExit());
+                    if(process.ExitCode!=0)throw new InvalidOperationException(Ui.T("安装 ","Installing ")+name+Ui.T(
+                        " 未完成。请检查网络或重新确认 Windows 的安装授权，再重试。"," did not finish. Check the network and approve the Windows installer, then retry."));
+                }
+            }catch(Win32Exception error){throw new InvalidOperationException(help,error);}
+        }
+
+        static string RequireNode()
+        {
+            var node=NodeBinary();
+            if(node!=null)return node;
+            throw new InvalidOperationException(Ui.T(
+                "这台电脑缺少 Node.js。请安装 Node.js 24 或更新版，再打开 Swarm。",
+                "Node.js is missing. Install Node.js 24 or later, then reopen Swarm."));
+        }
+
+        ProcessStartInfo NodeStart(string args,bool showWindow=false)
+        {
+            var start=new ProcessStartInfo(RequireNode(),args){WorkingDirectory=root,UseShellExecute=false,CreateNoWindow=!showWindow};
+            var git=GitBinary();
+            if(git!=null)start.EnvironmentVariables["PATH"]=Path.GetDirectoryName(git)+";"+Environment.GetEnvironmentVariable("PATH");
+            return start;
+        }
+
+        static void CaptureNodeOutput(ProcessStartInfo start)
+        {
+            start.RedirectStandardInput=true;
+            start.RedirectStandardOutput=true;
+            start.RedirectStandardError=true;
+            start.StandardOutputEncoding=Encoding.UTF8;
+            start.StandardErrorEncoding=Encoding.UTF8;
+        }
+
+        internal async Task WaitForHub()
+        {
+            for(int attempt=0;attempt<15;attempt++){
+                try{await Read();return;}
+                catch(HttpRequestException){}
+                await Task.Delay(250);
+            }
+            throw new InvalidOperationException(Ui.T(
+                "Swarm 本机服务没有启动。请退出再重开，确认其它程序没有占用 4381 端口。",
+                "Swarm could not start its local service. Reopen Swarm and check that port 4381 is free."));
+        }
+
+        string CodexRuntimeDir { get { return Path.Combine(root,".swarm","runtime"); } }
+        static string NpmCodexBinary(string packages)
+        {
+            return Path.Combine(packages,"codex-win32-x64","vendor","x86_64-pc-windows-msvc","bin","codex.exe");
+        }
+
         string CodexBinary()
         {
-            var standalone = Path.Combine(root, ".swarm", "runtime", "node_modules", "@openai", "codex-win32-x64", "vendor", "x86_64-pc-windows-msvc", "bin", "codex.exe");
+            var standalone=NpmCodexBinary(Path.Combine(CodexRuntimeDir,"node_modules","@openai"));
             if(File.Exists(standalone))return standalone;
-            var search=(Environment.GetEnvironmentVariable("PATH")??"").Split(';');
-            foreach(var bin in search.Where(Path.IsPathRooted)){
-                var exe=Path.Combine(bin,"codex.exe");
-                if(File.Exists(exe))return exe;
-            }
+            var onPath=FindOnPath("codex.exe");
+            if(onPath!=null)return onPath;
+            var local=Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile),".local","bin","codex.exe");
+            if(File.Exists(local))return local;
             // The Store client ships the same app-server entry point. Use it when
             // the desktop app is running and a standalone installation is absent.
             foreach(var process in Process.GetProcessesByName("codex")){
@@ -412,10 +534,41 @@ namespace SwarmDesktop
             }
             var npm=Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),"npm","node_modules","@openai");
             foreach(var basePath in new[]{npm,Path.Combine(npm,"codex","node_modules","@openai")}){
-                var exe=Path.Combine(basePath,"codex-win32-x64","vendor","x86_64-pc-windows-msvc","bin","codex.exe");
+                var exe=NpmCodexBinary(basePath);
                 if(File.Exists(exe))return exe;
             }
-            return "codex.exe";
+            return null;
+        }
+
+        internal bool HasCodex { get { return CodexBinary()!=null; } }
+
+        string RequireCodex()
+        {
+            var executable=CodexBinary();
+            if(executable!=null)return executable;
+            throw new InvalidOperationException(Ui.T(
+                "这台电脑还没有 Codex CLI。在 Swarm 里点「添加账号 → Codex」即可安装并登录。",
+                "Codex CLI is missing. In Swarm, choose Add account → Codex to install it and sign in."));
+        }
+
+        internal async Task InstallCodex()
+        {
+            if(HasCodex)return;
+            var node=RequireNode();
+            var npm=Path.Combine(Path.GetDirectoryName(node),"node_modules","npm","bin","npm-cli.js");
+            if(!File.Exists(npm))throw new InvalidOperationException(Ui.T(
+                "找不到 npm。请安装包含 npm 的 Node.js 24 或更新版，再试一次。",
+                "npm is missing. Install Node.js 24 or later with npm included, then try again."));
+            Directory.CreateDirectory(CodexRuntimeDir);
+            var arguments=Quoted(npm)+" install --prefix "+Quoted(CodexRuntimeDir)+
+                " --registry https://registry.npmjs.org --ignore-scripts --no-audit --no-fund --include=optional @openai/codex@0.180.0";
+            var start=new ProcessStartInfo(node,arguments){WorkingDirectory=root,UseShellExecute=false,CreateNoWindow=true};
+            using(var process=Process.Start(start)){
+                await Task.Run(()=>process.WaitForExit());
+                if(process.ExitCode!=0||!HasCodex)throw new InvalidOperationException(Ui.T(
+                    "Codex CLI 没装好。请检查能否访问 registry.npmjs.org，再重试。",
+                    "Codex CLI setup did not finish. Check access to registry.npmjs.org and try again."));
+            }
         }
 
         static string Profile(string profile)
@@ -426,11 +579,19 @@ namespace SwarmDesktop
 
         internal Process Login(string profile)
         {
+            CheckLocalRuntime();
+            var executable=RequireCodex();
             var folder = Profile(profile);
             Directory.CreateDirectory(folder);
-            var config = new ProcessStartInfo(CodexBinary(), "login") { WorkingDirectory = root, UseShellExecute = false, CreateNoWindow = false };
+            var config = new ProcessStartInfo(executable, "login") { WorkingDirectory = root, UseShellExecute = false, CreateNoWindow = false };
             config.EnvironmentVariables["CODEX_HOME"] = folder;
-            return Process.Start(config);
+            try{return Process.Start(config);}
+            catch(Win32Exception error){
+                if(error.NativeErrorCode!=2&&error.NativeErrorCode!=3)throw;
+                throw new InvalidOperationException(Ui.T(
+                    "Windows 无法启动 Codex CLI。请检查 Codex 安装后再试。",
+                    "Windows could not start Codex CLI. Check the Codex installation and retry."),error);
+            }
         }
 
         internal async Task<string> StartAgent(IDictionary<string, object> snapshot, IDictionary<string, object> slot)
@@ -444,8 +605,9 @@ namespace SwarmDesktop
             var driver=Data.Text(slot,"driver","codex");
             if(!new[]{"codex","claude","cursor","agy","trae","openai","deepseek","compatible"}.Contains(driver))throw new InvalidOperationException("未知执行端");
             if (driver=="codex" && !Directory.Exists(profile)) { Login(label); return "请先完成该账号的 Codex 登录。"; }
-            var args = "worker --id " + id + " --account " + (id == "local-main" ? "desktop" : label) + " --codex-home " + Quoted(profile) + " --codex " + Quoted(CodexBinary());
-            if(driver!="codex")args="worker --id "+id+" --account "+driver+" --driver "+driver;
+            var args=driver=="codex"
+                ? "worker --id " + id + " --account " + (id == "local-main" ? "desktop" : label) + " --codex-home " + Quoted(profile) + " --codex " + Quoted(RequireCodex())
+                : "worker --id "+id+" --account "+driver+" --driver "+driver;
             if (id != "local-b")
             {
                 var issued = await Admin("/api/worker-key", new { id = id });

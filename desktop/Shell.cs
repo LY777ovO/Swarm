@@ -57,12 +57,12 @@ namespace SwarmDesktop {
         if(notice!=null)stage.Children.Remove(notice);
         notice=null;
     }
-    void Notify(string message,bool error=false){
+    void Notify(string message,bool error=false,bool persistent=false){
         CloseNotice();
         var text=Human(message??"").Trim();
         if(text.Length==0)text="操作未完成，请重试";
         var line=new DockPanel{LastChildFill=true};
-        var icon=Glyph(error?"\uE7BA":"\uE73E",14);
+        var icon=Glyph(error?"\uE7BA":persistent?"\uE895":"\uE73E",14);
         icon.Foreground=error?Palette.Amber:Palette.Mint;
         icon.Margin=new Thickness(7,0,10,0);
         line.Children.Add(icon);
@@ -80,16 +80,16 @@ namespace SwarmDesktop {
         toast.VerticalAlignment=VerticalAlignment.Bottom;
         toast.Margin=new Thickness(0,0,0,22);
         toast.Effect=new DropShadowEffect{Color=Color.FromRgb(39,36,52),BlurRadius=22,ShadowDepth=4,Opacity=.14};
-        toast.ContextMenu=Menu(Option("复制提示",delegate{Clipboard.SetText(text);}),
+        toast.ContextMenu=Menu(Option("复制提示",delegate{CopyText(text);}),
             text.Length>96?Option("查看完整提示",delegate{Sheet("操作详情",text,null,new Border(),"完成");}):null);
         AutomationProperties.SetName(toast,text);
         toast.MouseEnter+=delegate{noticeClock.Stop();};
-        toast.MouseLeave+=delegate{if(notice==toast)noticeClock.Start();};
+        toast.MouseLeave+=delegate{if(notice==toast&&!persistent)noticeClock.Start();};
         notice=toast;
         stage.Children.Add(toast);
         if(screenshot==null) Reveal(toast);
         noticeClock.Interval=TimeSpan.FromSeconds(error?7:3);
-        noticeClock.Start();
+        if(!persistent)noticeClock.Start();
     }
     string HiddenFile {get {return Path.Combine(runtime.Root,".swarm","hidden.json");}}
     void HideItem(string item, bool hide=true) {
@@ -307,7 +307,7 @@ namespace SwarmDesktop {
             }
             await Refresh(true);
             Notify(affected.Length>0?"已移除连接。可在协作任务中重新分配。":Data.Flag(result,"alreadyRemoved")?"连接已移除，列表已更新":"已移除 "+label);
-        }catch(Exception ex){refreshPending=true; Alert(ex.Message);}
+        }catch(Exception ex){refreshPending=true; Alert(ActionError(ex));}
         finally{removing.Remove(key);}
     }
     MenuItem Removal(string kind,string id,string label) {
@@ -320,7 +320,7 @@ namespace SwarmDesktop {
             var text=new TextBox{Text=File.ReadAllText(path),IsReadOnly=true,Foreground=Palette.White,TextWrapping=TextWrapping.Wrap,Height=278,
                 VerticalScrollBarVisibility=ScrollBarVisibility.Auto,FontSize=13,Background=Brushes.Transparent,BorderThickness=new Thickness(0)};
             Prompt(name,Path.GetDirectoryName(path),null,text,"完成");
-        }catch(Exception ex){Alert(ex.Message);}
+        }catch(Exception ex){Alert(ActionError(ex));}
     }
     void RemoveSkill(string name,string path) {
         if(!Confirm("移除 "+name,"从 Swarm 技能库移除。保留源文件，不影响其他客户端使用。",Ui.T("移除","Remove")))return;
@@ -335,7 +335,7 @@ namespace SwarmDesktop {
                (File.GetAttributes(path)&FileAttributes.ReparsePoint)!=0)throw new IOException("链接目录只支持从 Swarm 移除。");
             File.Move(restore?backup:original,restore?original:backup);
             HideItem("skills/"+name,!restore);
-        }catch(Exception e){ Alert(e.Message); }
+        }catch(Exception e){ Alert(ActionError(e)); }
     }
  }
 }

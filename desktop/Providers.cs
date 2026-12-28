@@ -90,6 +90,7 @@ namespace SwarmDesktop {
  }
  sealed partial class Board {
     async Task ConfigureApi(string driver,string slotId=null){
+        if(!await EnsureLocalSetup())return;
         var existing=slotId==null?null:Data.Map(Data.Get(Agents,slotId));
         var id=existing==null?"agent-"+Guid.NewGuid().ToString("N").Substring(0,7):Data.Text(existing,"id");
         if(existing!=null&&Data.Online(Worker(existing))){Notify("执行端在线，请先停止该执行端再修改配置");return;}

@@ -101,7 +101,7 @@ namespace SwarmDesktop {
                 })).ToList();
                 choices.Insert(0,Option(Ui.T("默认模型","Default"),delegate{settings.Model=settings.Effort="";settings.Fast=false;refresh();}));
                 Choose(model,choices.ToArray());
-            }catch(Exception ex){Alert(ex.Message);}finally{refresh();}
+            }catch(Exception ex){Alert(ActionError(ex));}finally{refresh();}
         };
         Func<Task<IDictionary<string,object>>> active=async delegate{
             var rows=await Catalog(chat.Account);
@@ -113,7 +113,7 @@ namespace SwarmDesktop {
                 Choose(effort,Data.List(m,"efforts").Select(v=>Option(Effort(v.ToString()),delegate{
                     settings.Model=Data.Text(m,"model");settings.Effort=v.ToString();refresh();
                 })).ToArray());
-            }catch(Exception ex){Alert(ex.Message);}
+            }catch(Exception ex){Alert(ActionError(ex));}
         };
         speed.Click+=async delegate{
             try{
@@ -121,7 +121,7 @@ namespace SwarmDesktop {
                 var fast=Option("快速 · 可能消耗更多额度",delegate{settings.Fast=true;settings.Model=Data.Text(m,"model");refresh();});
                 fast.IsEnabled=Data.Flag(m,"fast");
                 Choose(speed,Option(Ui.T("标准","Standard"),delegate{settings.Fast=false;settings.Model=Data.Text(m,"model");refresh();}),fast);
-            }catch(Exception ex){Alert(ex.Message);}
+            }catch(Exception ex){Alert(ActionError(ex));}
         };
         permission.Click+=delegate{
             Choose(permission,Option(Ui.T("只读","Read only"),delegate{settings.Approval="explicit-read";refresh();}),

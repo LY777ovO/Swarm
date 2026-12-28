@@ -108,7 +108,7 @@ namespace SwarmDesktop {
             if(!identities.ContainsKey("manager")){
                 Notify("正在读取账号…");
                 try {PublishIdentity("manager",await runtime.Identity(null,true));}
-                catch(Exception error){ Alert(error.Message);return; }
+                catch(Exception error){ Alert(ActionError(error));return; }
                 CloseNotice();
                 if(page!="swarms")return;
             }

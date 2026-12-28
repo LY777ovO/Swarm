@@ -1,7 +1,7 @@
 # PowerShell 7. Build from an explicit allowlist in a fresh directory, never from live settings.
 $ErrorActionPreference='Stop'
 $shared=@(
- 'README.md','README.zh-CN.md','docs/macos.md','docs/media/logo.png','docs/media/logo.svg','docs/media/accounts-en.gif','docs/media/dispatch-en.gif','package.json','cli.mjs','Connect-Worker.ps1','Connect-Codex.ps1',
+ 'README.md','README.en.md','README.zh-CN.md','docs/macos.md','docs/media/logo.png','docs/media/logo.svg','docs/media/accounts-en.gif','docs/media/dispatch-en.gif','package.json','cli.mjs','Connect-Worker.ps1','Connect-Codex.ps1',
  'demo/sample.mjs','demo/verify.mjs','demo/seed/package.json','demo/seed/server.mjs','demo/seed/public/index.html',
  'public/index.html','public/style.css','public/board.js','skills/swarm-handoff/SKILL.md',
  'desktop/icons/LICENSE','docs/setup.md','docs/verification.md','docs/media/accounts.gif','docs/media/dispatch.gif'
