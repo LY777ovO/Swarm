@@ -1,4 +1,4 @@
-<p align="center"><img src="docs/media/logo.png" width="70" alt="MergeBees"></p>
+<p align="center"><img src="https://cdn.jsdelivr.net/gh/SwarmOvo/MergeBees@v0.2.7/docs/media/logo.png" width="70" alt="MergeBees"></p>
 <h1 align="center">MergeBees</h1>
 <p align="center">Run accounts side by side on one computer. Bring in more PCs when you need them.</p>
 <p align="center"><a href="#download">Download</a> · <a href="#dispatch-from-codex">Dispatch from Codex</a> · <a href="README.md">简体中文</a></p>
@@ -7,19 +7,19 @@
 
 Use your accounts at the same time, each with its own quota. One can update the API while another writes tests. Check progress and usage from the same window.
 
-<p align="center"><img width="540" src="docs/media/two-accounts-en.gif" alt="Codex accounts A and B working in parallel on one PC"></p>
+<p align="center"><img width="540" src="https://cdn.jsdelivr.net/gh/SwarmOvo/MergeBees@v0.2.7/docs/media/two-accounts-en.gif" alt="Codex accounts A and B working in parallel on one PC"></p>
 
 ## Bring in other computers
 
 One PC is enough. To use more, choose **Invite device** on the host and join with the code on your other Windows PCs. Pick the devices for this task. Their commits come back to the host for review.
 
-<p align="center"><img width="540" src="docs/media/two-pc-en.gif" alt="A host, laptop and desktop sharing one project"></p>
+<p align="center"><img width="540" src="https://cdn.jsdelivr.net/gh/SwarmOvo/MergeBees@v0.2.7/docs/media/two-pc-en.gif" alt="A host, laptop and desktop sharing one project"></p>
 
 ## Pick the right tool for each job
 
 Lead from a local Codex chat. Have Claude Code update the API, Cursor build the UI and DeepSeek API write tests. You can also connect TRAE, Antigravity or a local model via Ollama. Model APIs can propose file changes. Assign test execution to a coding agent with command access.
 
-<p align="center"><img width="540" src="docs/media/team-tree-en.gif" alt="Codex assigns order filters to Claude Code, DeepSeek API and Cursor"></p>
+<p align="center"><img width="540" src="https://cdn.jsdelivr.net/gh/SwarmOvo/MergeBees@v0.2.7/docs/media/team-tree-en.gif" alt="Codex assigns order filters to Claude Code, DeepSeek API and Cursor"></p>
 
 On Windows, choose **Tasks → New task** and start a new chat or continue an existing one. Select workers and click the count beside each one to set its concurrency limit. MergeBees allocates agents as needed.
 

@@ -1,4 +1,4 @@
-<p align="center"><img src="docs/media/logo.png" width="70" alt="MergeBees"></p>
+<p align="center"><img src="https://cdn.jsdelivr.net/gh/SwarmOvo/MergeBees@v0.2.7/docs/media/logo.png" width="70" alt="MergeBees"></p>
 <h1 align="center">MergeBees（开工蜂）</h1>
 <p align="center">多个账号，不用来回切。一台电脑就能开工，多台电脑也能一起做。</p>
 <p align="center"><a href="#下载">下载</a> · <a href="#在-codex-里直接派工">用法</a> · <a href="docs/setup.md">连接指南</a> · <a href="README.en.md">English</a></p>
@@ -7,19 +7,19 @@
 
 把账号加进 MergeBees，就能在同一台电脑上同时工作。一个改接口，一个写测试，各用各的额度。想知道谁还在跑、谁快到上限，看一眼账号卡片就行。
 
-<p align="center"><img width="540" src="docs/media/two-accounts-zh.gif" alt="同一台电脑上，Codex 账号 A 和账号 B 并行处理接口和分页测试"></p>
+<p align="center"><img width="540" src="https://cdn.jsdelivr.net/gh/SwarmOvo/MergeBees@v0.2.7/docs/media/two-accounts-zh.gif" alt="同一台电脑上，Codex 账号 A 和账号 B 并行处理接口和分页测试"></p>
 
 ## 还有闲着的电脑？
 
 在主机上点「邀请电脑」，其他 Windows 电脑用连接码加入。选好这次参与的设备，改动就会交回主机，方便你一起检查。只用本机可以跳过配对。
 
-<p align="center"><img width="540" src="docs/media/two-pc-zh.gif" alt="主机改接口，笔记本做筛选面板，台式机跑回归测试"></p>
+<p align="center"><img width="540" src="https://cdn.jsdelivr.net/gh/SwarmOvo/MergeBees@v0.2.7/docs/media/two-pc-zh.gif" alt="主机改接口，笔记本做筛选面板，台式机跑回归测试"></p>
 
 ## 让不同的模型各做一件擅长的事
 
 用本机 Codex 会话带队，把接口交给 Claude Code、界面交给 Cursor、测试代码交给 DeepSeek API。也可以选 TRAE、Antigravity 或 Ollama 本地模型。模型 API 负责生成文件改动，运行测试交给能执行命令的编程助手。
 
-<p align="center"><img width="540" src="docs/media/team-tree-zh.gif" alt="Codex 将订单筛选拆给 Claude Code、DeepSeek API 和 Cursor"></p>
+<p align="center"><img width="540" src="https://cdn.jsdelivr.net/gh/SwarmOvo/MergeBees@v0.2.7/docs/media/team-tree-zh.gif" alt="Codex 将订单筛选拆给 Claude Code、DeepSeek API 和 Cursor"></p>
 
 在 Windows 版打开「协作任务 → 新建任务」，选「新建会话」或接着之前的对话做。勾选成员后，点右侧的数量就能设置各自的并行上限。具体开几个 Agent，按任务量决定。
 
