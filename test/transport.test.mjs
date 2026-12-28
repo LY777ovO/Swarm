@@ -1,0 +1,130 @@
+import assert from 'node:assert/strict';
+import { once } from 'node:events';
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { test } from 'node:test';
+
+test('HTTP pairing, scoped Git transfer, revision fencing and merged HTTP acceptance', async () => {
+  const scratch = mkdtempSync(join(tmpdir(), 'swarm-http-'));
+  process.env.SWARM_HOME = join(scratch, 'hub');
+  const { credentials, git, request } = await import('../lib/util.mjs');
+  const { startHub } = await import('../lib/hub.mjs');
+  const server = startHub({ port: '0', test: 'yes' });
+  await once(server, 'listening');
+  const url = `http://127.0.0.1:${server.address().port}`;
+  const keys = credentials();
+  const manager = (path, data) => request(url, keys.admin, path, data);
+  async function pull(worker, key, job) {
+    const folder = join(scratch, worker);
+    mkdirSync(folder, { recursive: true });
+    git(folder, 'init', '-b', 'main');
+    const payload = await request(url, key, `/worker/bundle/${job.id}`, undefined, { 'x-swarm-worker': worker });
+    const bundle = join(scratch, `${job.id}.input`);
+    writeFileSync(bundle, payload);
+    git(folder, 'fetch', bundle, `refs/heads/swarm-export/${job.start}`);
+    git(folder, 'switch', '--detach', job.start);
+    return folder;
+  }
+  async function deliver(worker, key, job, folder) {
+    git(folder, 'add', '.');
+    git(folder, 'commit', '-m', 'Fixture change');
+    const head = git(folder, 'rev-parse', 'HEAD');
+    const name = `refs/heads/swarm-out/${job.id}`;
+    git(folder, 'update-ref', name, head);
+    const bundle = join(scratch, `${job.id}.out`);
+    git(folder, 'bundle', 'create', bundle, name);
+    const { readFileSync } = await import('node:fs');
+    return request(url, key, '/worker/finish', { worker, attempt: job.id, head, bundle: readFileSync(bundle, 'base64') });
+  }
+  const claim = async (worker, key) => (await request(url, key, '/worker/claim', { worker, account: worker, kind: 'test', machine: 'fixture', platform: 'fixture' })).job;
+  const serverCode = `import { createServer } from 'node:http';
+import { readFile } from 'node:fs/promises';
+const pages = [{index:0,status:'done',text:'page one'},{index:1,status:'failed'}];
+createServer(async (req,res)=>{
+ if(req.url==='/') return res.end(await readFile(new URL('./public/index.html',import.meta.url)));
+ if(req.url==='/api/jobs/job/pages/1/retry') pages[1]={index:1,status:'done',text:'page two'};
+ res.setHeader('Content-Type','application/json'); res.end(JSON.stringify({id:'job',pages}));
+}).listen(Number(process.env.PORT),'127.0.0.1');
+`;
+  try {
+    const { key } = await manager('/api/pair', { worker: 'fixture-2' });
+    await assert.rejects(claim('fixture-2', keys.view), /not paired/);
+    await manager('/api/attach', { thread: 'existing-thread', account: 'A' });
+    await manager('/api/dispatch', { task: 'backend', worker: 'fixture-2' });
+    await manager('/api/dispatch', { task: 'frontend', worker: 'local-b' });
+    const blocked = await request(url, keys.local, '/worker/claim', { worker: 'local-b', kind: 'test', machine: 'fixture', limits: { rateLimits: { primary: { usedPercent: 100, resetsAt: Math.floor(Date.now() / 1000) + 60 } } } });
+    assert.equal(blocked.job, null);
+    assert.equal((await request(url, keys.local, '/worker/board', undefined, { 'x-swarm-worker': 'local-b' })).agents['local-b'].quotaBlocked, true);
+    const backend = await claim('fixture-2', key);
+    const frontend = await claim('local-b', keys.local);
+    const backendDir = await pull('fixture-2', key, backend);
+    const frontendDir = await pull('local-b', keys.local, frontend);
+    await manager('/api/revise', { change: '单页重试', acceptance: 'retry', updates: [{ id: 'backend', brief: 'Add POST retry' }] });
+    writeFileSync(join(backendDir, 'server.mjs'), `${serverCode}\n// initial checkpoint\n`);
+    assert.equal((await deliver('fixture-2', key, backend, backendDir)).status, 'superseded');
+    await assert.rejects(manager('/api/integrate', {}), /Wait for each/);
+    const revised = await claim('fixture-2', key);
+    assert.equal(revised.revision, 2);
+    assert.notEqual(revised.start, backend.start);
+    await pull('fixture-2', key, revised);
+    writeFileSync(join(backendDir, 'server.mjs'), serverCode);
+    writeFileSync(join(frontendDir, 'public', 'index.html'), '<button data-page-index="0" data-action="retry"></button><script>localStorage.getItem("job")</script>');
+    assert.equal((await deliver('fixture-2', key, revised, backendDir)).status, 'done');
+    assert.equal((await deliver('local-b', keys.local, frontend, frontendDir)).status, 'done');
+    const report = await manager('/api/integrate', {});
+    assert.equal(report.ok, true, report.log);
+    assert.equal(report.cases.length, 3);
+    const state = await manager('/api/state');
+    assert.equal(state.integration.commit, report.commit);
+    assert.equal(state.metrics.totalTokens, null);
+    assert.ok(state.metrics.durationMs > 0);
+    const created = await manager('/api/swarm-create', { thread: '00000000-0000-4000-8000-000000000001', title: 'Independent workspace', requirement: 'Change scoped backend file', manager: 'manager', cwd: join(scratch, 'hub', 'repository') });
+    await manager('/api/swarm-plan', { workspace: created.id, tasks: [{ id: 'backend', title: 'Separate backend', scope: ['server.mjs'], brief: 'Write a separate change', worker: 'fixture-2' }] });
+    assert.equal(await claim('fixture-2', key), null);
+    const next = (await request(url, key, '/worker/claim', { worker: 'fixture-2', account: 'fixture-2', kind: 'test', machine: 'fixture', platform: 'fixture', workspaceProtocol: 2 })).job;
+    assert.equal(next.workspace, created.id);
+    await pull('fixture-2', key, next);
+    writeFileSync(join(backendDir, 'server.mjs'), serverCode);
+    assert.equal((await deliver('fixture-2', key, next, backendDir)).status, 'done');
+    const second = await manager('/api/integrate', { workspace: created.id });
+    await manager('/api/primary-worker', {});
+    const primary = await manager('/api/worker-key', { id: 'local-main' });
+    const parallel = await manager('/api/swarm-create', { thread: '00000000-0000-4000-8000-000000000002',
+      title: 'Automatic assignment', requirement: 'Parallel work', manager: 'manager', cwd: join(scratch, 'hub', 'repository'), pool: { 'local-main': 2 } });
+    const tasks = ['one', 'two', 'three'].map(id => ({ id, title: id, brief: 'Change ' + id, scope: [id + '.txt'] }));
+    await manager('/api/swarm-plan', { workspace: parallel.id, tasks });
+    await assert.rejects(manager('/api/dispatch', { workspace: parallel.id, task: 'one', worker: 'fixture-2' }), /执行账号/);
+    const pick = async () => (await request(url, primary.key, '/worker/claim', { worker: 'local-main', machine: 'test', kind: 'test', workspaceProtocol: 2, parallel: true })).job;
+    const firstJob = await pick();
+    const secondJob = await pick();
+    assert.notEqual(firstJob.task, secondJob.task);
+    assert.equal(await pick(), null);
+    await manager('/api/revise', { workspace: parallel.id, change: 'Update', updates: [{ id: 'one', brief: 'change again' }] });
+    await request(url, primary.key, '/worker/finish', { worker: 'local-main', attempt: secondJob.id, detail: 'test' });
+    assert.equal((await pick()).task, 'three');
+    await request(url, primary.key, '/worker/finish', { worker: 'local-main', attempt: firstJob.id, detail: 'test' });
+    assert.equal((await pick()).revision, 2);
+    assert.equal(second.review, true, second.log);
+    const separated = await manager('/api/state');
+    assert.equal(separated.integration.commit, report.commit);
+    assert.equal(separated.swarmTasks.find(item => item.id === created.id).integration.commit, second.commit);
+    const transfer=await manager('/api/swarm-create',{thread:'00000000-0000-4000-8000-000000000003',
+      title:'Reassign',requirement:'Keep work',manager:'manager',cwd:join(scratch,'hub','repository'),pool:{'fixture-2':1}});
+    await manager('/api/swarm-plan',{workspace:transfer.id,tasks:[tasks[0]]});
+    const queued=(await manager('/api/state')).swarmTasks.find(item=>item.id===transfer.id).tasks.one;
+    const remove={action:'remove',kind:'devices',id:'fixture-2'};
+    await assert.rejects(manager('/api/roster',remove),/排队/);
+    await manager('/api/roster',{...remove,releaseQueued:[transfer.id+'/one/fixture-2/'+queued.queuedAt]});
+    await assert.rejects(claim('fixture-2',key),/not paired/);
+    const assign={workspace:transfer.id,task:'one',worker:'local-b',assignUnclaimed:true};
+    await assert.rejects(manager('/api/dispatch',assign),/加入团队/);
+    assert.equal((await manager('/api/dispatch',{...assign,addToTeam:true})).target,'local-b');
+    await assert.rejects(manager('/api/dispatch',assign),/已分配/);
+    assert.equal((await request(url,keys.local,'/worker/claim',{worker:'local-b',machine:'fixture',kind:'test',workspaceProtocol:2})).job.workspace,transfer.id);
+  } finally {
+    server.closeAllConnections();
+    await new Promise(resolve => server.close(resolve));
+    rmSync(scratch, { recursive: true, force: true });
+  }
+});

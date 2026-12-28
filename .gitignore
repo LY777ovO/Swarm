@@ -1,0 +1,17 @@
+.swarm/
+*.log
+Swarm-PC2.zip
+dashboard.png
+Swarm.exe
+Swarm-next.exe
+Swarm-desktop.png
+*.exe
+*.zip
+*.pem
+*.key
+*.pfx
+*.sqlite*
+.env*
+pairing.json
+dist/
+benchmarks/

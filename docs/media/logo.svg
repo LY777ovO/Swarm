@@ -1,0 +1,3 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="112" height="112" viewBox="0 0 112 112" role="img" aria-label="Swarm">
+<defs><path id="cell" d="M-7-13 Q-5-15-2-15 H4 Q8-15 10-11 L15-3 Q17 0 15 3 L10 11 Q8 15 4 15 H-4 Q-8 15-10 11 L-15 3 Q-17 0-15-3 L-10-11 Q-9-12-7-13Z"/></defs>
+<g transform="translate(56 56)"><use href="#cell" y="-33" fill="#61554A"/><use href="#cell" x="28.6" y="-16.5" fill="#9A7752"/><use href="#cell" x="28.6" y="16.5" fill="#EE9824"/><use href="#cell" y="33" fill="#FBB64D"/><use href="#cell" x="-28.6" y="16.5" fill="#796456"/><use href="#cell" x="-28.6" y="-16.5" fill="#493D32"/><use href="#cell" fill="#FFCE70"/></g></svg>

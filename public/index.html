@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Swarm · 协作工作台</title>
+  <link rel="stylesheet" href="/style.css">
+  <script src="/board.js" defer></script>
+</head>
+<body>
+  <aside class="rail">
+    <div class="brand"><span class="mark" aria-hidden="true"><i></i><i></i><i></i></span>Swarm</div>
+    <nav aria-label="工作台">
+      <a href="#project" class="current">协作概览</a>
+      <a href="#executors">设备和账号</a>
+      <a href="#timeline">执行记录</a>
+    </nav>
+    <div id="connection" class="connection"><span></span>正在连接</div>
+  </aside>
+  <main>
+    <header id="project" class="hero">
+      <div>
+        <div class="path">工作台 <span>/</span> 当前任务</div>
+        <h1 id="title">协作工作台</h1>
+        <p id="requirement">等待总管绑定需求</p>
+      </div>
+      <div class="hero-side"><span id="revision" class="badge">待绑定</span><button id="refresh" type="button">刷新</button></div>
+    </header>
+    <div id="warning" role="status" hidden></div>
+    <div id="summary" class="metrics" aria-label="运行指标"></div>
+    <div class="layout">
+      <div class="central">
+        <section class="panel lane" aria-labelledby="flow-heading">
+          <div class="section-head"><h2 id="flow-heading">任务进度</h2><span id="thread" class="secondary"></span></div>
+          <div id="flow"></div>
+        </section>
+        <section class="panel" id="timeline" aria-labelledby="timeline-heading">
+          <div class="section-head"><h2 id="timeline-heading">执行记录</h2><span id="event-count" class="secondary"></span></div>
+          <div id="events"></div>
+        </section>
+      </div>
+      <div class="aside" id="executors">
+        <section class="panel" aria-labelledby="device-heading">
+          <div class="section-head"><h2 id="device-heading">执行设备</h2><span id="device-count" class="secondary"></span></div>
+          <div id="devices"></div>
+        </section>
+        <section class="panel" aria-labelledby="quota-heading">
+          <div class="section-head"><h2 id="quota-heading">账号额度</h2></div>
+          <div id="accounts"></div>
+        </section>
+      </div>
+    </div>
+  </main>
+</body>
+</html>
