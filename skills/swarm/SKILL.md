@@ -4,10 +4,11 @@ description: Start and manage parallel development in the local Swarm app from a
 ---
 <!-- Managed by Swarm -->
 
-Keep this conversation as the lead. Call `swarm_status` to check the local hub and discover existing workspaces and workers.
+Keep this conversation as the lead. Call `swarm_status` to locate existing workspaces. Call `swarm_workers` to resolve displayed account or computer names to worker IDs and check availability.
 
 - To start a job, read the current thread UUID from `CODEX_THREAD_ID` and resolve the intended repository with `git rev-parse --show-toplevel`. Do not guess a conversation ID or pick another repo. Generate a request UUID and reuse it on retries of this same dispatch.
-- Call `swarm_start` with that thread, the absolute repo path, the user’s objective and small, separately scoped tasks. Use `dependsOn` for tasks that need a producer’s Git commit. Omit `pool` for the local Codex default. Include remote devices, API workers or extra accounts only when selected by the user.
+- Call `swarm_start` with that thread, the absolute repo path, the user’s objective and separately scoped tasks. Use `dependsOn` where a task needs another task’s Git commit.
+- For “用我的两个 Codex 账号”, use `team: "two-local-codex"`. For “使用本机和另一台电脑”, use `team: "two-computers"`. Leave individual `worker` fields unset so Swarm can assign the scoped tasks across the chosen team. For named accounts or PCs, use `pool` with the IDs from `swarm_workers`. Ask which to use when names are ambiguous or the requested team is unavailable. Omit both fields for the default local Codex. Use remote devices and API workers only with the user’s selection.
 - Report the returned workspace ID and which tasks are queued. Use `swarm_status` to distinguish queued, running, completed and blocked work. For later changes use the current workspace and `swarm_revise` for directly affected tasks. Use `swarm_integrate` when the user asks for merge or acceptance.
 
 If the Swarm tools are missing, the desktop app can register them under **协作任务 → Codex 派工**. The local Swarm host should be running, including when minimized to the tray.

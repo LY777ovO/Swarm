@@ -21,6 +21,15 @@ namespace SwarmDesktop {
         }
         return null;
     }
+    TextBox DemoEditor(DependencyObject parent,string name){
+        var editor=parent as TextBox;
+        if(editor!=null&&AutomationProperties.GetName(editor)==name)return editor;
+        for(int i=0;i<VisualTreeHelper.GetChildrenCount(parent);i++){
+            var found=DemoEditor(VisualTreeHelper.GetChild(parent,i),name);
+            if(found!=null)return found;
+        }
+        return null;
+    }
     void AuditTitleBars(){
         PreviewAccounts();
         foreach(var width in new[]{920,690}){
@@ -52,14 +61,33 @@ namespace SwarmDesktop {
                     var dispatch=DemoButton(header,Ui.T("Codex 派工","Dispatch from Codex"));
                     if(dispatch==null)throw new Exception("Codex dispatch entry is missing");
                     var opened=false;
-                    Dispatcher.BeginInvoke(new Action(delegate{
+                    var guide=new DispatcherTimer{Interval=TimeSpan.FromMilliseconds(260)};
+                    guide.Tick+=delegate{
+                        guide.Stop();
                         if(dismiss==null)return;
+                        var field=DemoEditor(stage,Ui.T("派工提示词",PromptExampleField));
+                        var locals=DemoButton(stage,Ui.T("两个 Codex 账号","Two Codex accounts"));
+                        var pcs=DemoButton(stage,Ui.T("两台电脑","Two computers"));
+                        if(field==null||field.IsReadOnly||locals==null||pcs==null)throw new Exception("Prompt guide cannot be edited");
+                        field.Text="$swarm Keep this edit";
+                        pcs.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+                        if(!field.Text.Contains(Ui.T("另一台已连接","one connected PC")))throw new Exception("Two-PC prompt missing");
+                        locals.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+                        if(field.Text!="$swarm Keep this edit")throw new Exception("Switching templates lost edited text");
+                        pcs.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
                         opened=true;
                         Capture(System.IO.Path.Combine(System.IO.Path.GetDirectoryName(screenshot),name+"-dispatch-setup.png"));
                         dismiss();
-                    }),DispatcherPriority.ContextIdle);
+                    };
+                    guide.Start();
                     dispatch.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
-                    if(!opened||dismiss!=null)throw new Exception("Codex dispatch setup did not open and close");
+                    if(!opened||dismiss!=null){
+                        guide.Stop();
+                        Capture(output+".failed.png");
+                        var message=notice==null?"No toast":AutomationProperties.GetName(notice);
+                        File.WriteAllText(output+".error","Codex prompt guide did not open and close. "+message);
+                        throw new Exception("Codex dispatch setup did not open and close");
+                    }
                 }
             }
         }

@@ -23,6 +23,14 @@ namespace SwarmDesktop
             return label;
         }
 
+        static TextBlock TitleCaption(string title,Brush color)
+        {
+            var label=OneLine(title,13,color);
+            // Chinese glyph ink sits high in this line box even when the box itself is centered.
+            label.RenderTransform=new TranslateTransform(0,2);
+            return label;
+        }
+
         static TextBlock Glyph(string character, double size)
         {
             return new TextBlock { FontFamily = new FontFamily("Segoe Fluent Icons, Segoe MDL2 Assets"),
@@ -160,7 +168,7 @@ namespace SwarmDesktop
         {
             var foreground=emphasize?Palette.Amber:Palette.Muted;
             var button=Palette.Button("",onClick,emphasize?Palette.AmberBack:Brushes.Transparent,foreground,8);
-            var title=OneLine(text,13,foreground);
+            var title=TitleCaption(text,foreground);
             title.Margin=new Thickness(6,0,0,0);
             button.Content=Horizontal(LineIcon(geometry,foreground),title);
             button.Tag=title;

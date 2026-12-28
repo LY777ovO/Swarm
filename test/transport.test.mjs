@@ -220,6 +220,32 @@ createServer(async (req,res)=>{
     const chatState = (await manager('/api/state')).swarmTasks.find(task => task.id === viaChat.workspace);
     assert.equal(chatState.project.thread, chat.thread);
     assert.equal(chatState.project.origin, 'codex-chat');
+
+    const localAccounts = [
+      { id: 'local-main', label: 'Studio A', key: 'a'.repeat(64), ready: true },
+      { id: 'local-b', label: 'Studio B', key: 'a'.repeat(64), ready: true },
+    ];
+    await manager('/api/chat-workers', { localAccounts });
+    const twoAccounts = { ...chat, requestId: randomUUID(), team: 'two-local-codex',
+      tasks: [...chat.tasks, { id: 'tests', title: 'Tests', brief: 'Check filters', scope: ['contract-test.mjs'] }] };
+    delete twoAccounts.pool;
+    assert.match((await callStart(twoAccounts)).content[0].text, /没有两个/);
+    localAccounts[1].key = 'b'.repeat(64);
+    await manager('/api/chat-workers', { localAccounts });
+    const listed = JSON.parse((await mcpCall('tools/call', { name: 'swarm_workers', arguments: {} })).content[0].text).workers;
+    assert.ok(listed.some(worker => worker.name === 'Studio B' && worker.ready));
+    assert.ok(listed.every(worker => !Object.hasOwn(worker, 'key')));
+    const locals = JSON.parse((await callStart(twoAccounts)).content[0].text);
+    assert.deepEqual(locals.tasks.map(task => task.target), ['local-main', 'local-b']);
+    assert.deepEqual(locals.selected.map(worker => worker.name), ['Studio A', 'Studio B']);
+    const selected = (await manager('/api/state')).swarmTasks.find(task => task.id === locals.workspace);
+    assert.equal(selected.project.bindings['local-b'], 'b'.repeat(64));
+
+    const twoPCs = { ...twoAccounts, requestId: randomUUID(), team: 'two-computers' };
+    assert.match((await callStart(twoPCs)).content[0].text, /多台电脑在线/);
+    await manager('/api/roster', { action: 'disable', kind: 'devices', id: 'fixture-tests' });
+    const pcs = JSON.parse((await callStart(twoPCs)).content[0].text);
+    assert.deepEqual(pcs.tasks.map(task => task.target), ['local-main', 'fixture-api']);
   } finally {
     server.closeAllConnections();
     await new Promise(resolve => server.close(resolve));

@@ -63,7 +63,10 @@ try {
     if (command === 'attach') input = { thread: opts.thread || process.env.CODEX_THREAD_ID, account: opts.account || 'A · 原对话', requirement: opts.requirement };
     if (command === 'dispatch') input = { workspace: opts.workspace, task: opts.task, worker: opts.worker };
     if (['revise', 'account', 'swarm-create', 'swarm-start', 'swarm-plan', 'swarm-dependencies'].includes(command)) input = { ...JSON.parse(readFileSync(opts.file, 'utf8')), ...(opts.workspace ? { workspace: opts.workspace } : {}) };
-    if (command === 'swarm-start') input.thread ||= process.env.CODEX_THREAD_ID;
+    if (command === 'swarm-start') {
+      input.thread ||= process.env.CODEX_THREAD_ID;
+      if (input.team) await request(url, credentials().admin, '/api/chat-workers', {});
+    }
     if (command === 'integrate') input = { workspace: opts.workspace };
     console.log(JSON.stringify(await request(url, credentials().admin, path, input), null, 2));
   }

@@ -11,6 +11,7 @@ using System.Windows.Shapes;
 
 namespace SwarmDesktop {
  sealed partial class Board {
+    const string PromptExampleField="Swarm dispatch prompt";
     static Canvas LineIcon(string path,Brush color,Brush fill=null) {
         var box=new Canvas{Width=14,Height=14,VerticalAlignment=VerticalAlignment.Center};
         box.Children.Add(new Path{Data=Geometry.Parse(path),Stroke=color,Fill=fill,StrokeThickness=1.23,StrokeStartLineCap=PenLineCap.Round,StrokeEndLineCap=PenLineCap.Round,StrokeLineJoin=PenLineJoin.Round});
@@ -63,30 +64,91 @@ namespace SwarmDesktop {
     }
 
     async Task SetUpCodexDispatch(){
-        var command=DispatchExample();
-        command.HorizontalAlignment=HorizontalAlignment.Left;
-        command.Margin=new Thickness(0,4,0,6);
         if(!Sheet(Ui.T("Codex 派工","Dispatch from Codex"),
-            Ui.T("把 Swarm 连接到本机 Codex。在原对话里输入任务，工蜂接单后会出现在协作面板。","Connect Swarm to Codex. Send a task in your existing chat and follow the workers here."),
-            null,command,Ui.T("连接 Codex","Connect Codex")))return;
+            Ui.T("首次连接后，打开原来的 Codex 对话，在消息开头加 $swarm 就能派工。",
+                 "Connect once, then start a message in your existing Codex chat with $swarm to dispatch work."),
+            null,DispatchPromptGuide(),Ui.T("连接 Codex","Connect Codex")))return;
         if(!await PrepareCodex())return;
         await runtime.ConnectCodexChat();
         Notify(Ui.T("已连接。重新打开 Codex 的原对话，即可用 $swarm 派工。","Connected. Reopen your Codex chat and dispatch with $swarm."));
     }
 
+    FrameworkElement DispatchPromptGuide(){
+        var placeholder=Ui.T("【写你的任务】","[write your task]");
+        var drafts=new[]{
+            Ui.T("$swarm 使用我在本机已连接的两个 Codex 账号，分工完成以下任务：\n",
+                 "$swarm Use my two connected local Codex accounts to split this task:\n")+placeholder,
+            Ui.T("$swarm 使用本机和另一台已连接的电脑，各用一个可用账号，分工完成以下任务：\n",
+                 "$swarm Use this PC and one connected PC, with one available account on each, to split this task:\n")+placeholder
+        };
+        var entry=Input(true);
+        entry.AcceptsReturn=true;
+        entry.Height=92;
+        entry.VerticalScrollBarVisibility=ScrollBarVisibility.Auto;
+        entry.Text=drafts[0];
+        ToolTipService.SetShowDuration(entry,10000);
+        entry.ToolTip=Ui.T("这里可以直接编辑。也可以复制到 Codex 后再改。","Edit here, or paste into Codex and edit there.");
+        var tabs=Horizontal();
+        var active=0;
+        var tabButtons=new List<Button>();
+        Button copy=null;
+        copy=Small(Ui.T("复制提示词","Copy prompt"),delegate{
+            var value=entry.Text.Trim();
+            var ok=value.StartsWith("$swarm",StringComparison.Ordinal)&&(value.Length==6||Char.IsWhiteSpace(value[6]));
+            if(!ok)value="$swarm "+value;
+            if(TryCopyText(value)){
+                copy.Content=Ui.T("已复制","Copied");
+            }else{
+                copy.Content=Ui.T("剪贴板忙，重试","Clipboard busy. Retry");
+            }
+        });
+        copy.Margin=new Thickness(0);
+        copy.HorizontalAlignment=HorizontalAlignment.Right;
+        entry.TextChanged+=delegate{
+            copy.Content=Ui.T("复制提示词","Copy prompt");
+            copy.IsEnabled=!String.IsNullOrWhiteSpace(entry.Text);
+        };
+        var tabLabels=new[]{Ui.T("两个 Codex 账号","Two Codex accounts"),Ui.T("两台电脑","Two computers")};
+        Action paint=delegate{
+            for(int i=0;i<tabButtons.Count;i++){
+                tabButtons[i].Background=i==active?Palette.AmberBack:Brushes.Transparent;
+                tabButtons[i].Foreground=i==active?Palette.Amber:Palette.Muted;
+            }
+        };
+        for(int i=0;i<tabLabels.Length;i++){
+            int index=i;
+            var button=Small(tabLabels[i],delegate{
+                if(active!=index){drafts[active]=entry.Text;active=index;entry.Text=drafts[active];paint();}
+                var marker=entry.Text.IndexOf(placeholder,StringComparison.Ordinal);
+                entry.Focus();
+                if(marker>=0)entry.Select(marker,placeholder.Length);
+            });
+            button.Height=30;button.Padding=new Thickness(10,0,10,0);
+            button.Margin=new Thickness(0,0,5,0);
+            button.BorderBrush=Brushes.Transparent;
+            AutomationProperties.SetName(button,tabLabels[i]);
+            tabs.Children.Add(button);tabButtons.Add(button);
+        }
+        paint();
+        var hint=Palette.Text(Ui.T("替换「写你的任务」，复制到 Codex 发送。要指定执行端，就写 Swarm 里的账号或电脑名。",
+            "Replace the task text, then copy it into Codex. To pick specific workers, use their names as shown in Swarm."),13,Palette.Muted);
+        hint.Margin=new Thickness(0,8,8,0);
+        var editor=RoundedInput(entry,Ui.T("填写要交给 Swarm 的任务","Describe what Swarm should do"));
+        AutomationProperties.SetName(entry,Ui.T("派工提示词",PromptExampleField));
+        editor.Margin=new Thickness(0,8,0,8);
+        return Palette.Stack(tabs,editor,copy,hint);
+    }
+
     Button DispatchExample(){
-        var example=Ui.T("$swarm 给订单列表加筛选，接口和测试分开做","$swarm Split order filtering between the API and test agents");
-        var action=Palette.Button("",delegate{
-            if(TryCopyText(example))Notify(Ui.T("已复制派工示例","Dispatch example copied"));
-            else Notify(Ui.T("剪贴板被占用，请稍后复制。","The clipboard is busy. Try again in a moment."),true);
-        },Palette.Inset,Palette.Muted,10);
+        var example=Ui.T("$swarm 使用我的两个 Codex 账号完成任务","$swarm Use my two Codex accounts for this task");
+        var action=Palette.Button("",delegate{Observe(SetUpCodexDispatch);},Palette.Inset,Palette.Muted,10);
         var title=OneLine(example,13,Palette.Body);
-        var copy=LineIcon("M5,1 H12 V10 H5 Z M2,4 V13 H9",Palette.Amber);
-        copy.Margin=new Thickness(12,0,0,0);
-        action.Content=Horizontal(title,copy);
+        var edit=LineIcon("M2,9.5 L9.5,2 L12,4.5 L4.5,12 L2,12 Z M8,3.5 L10.5,6",Palette.Amber);
+        edit.Margin=new Thickness(12,0,0,0);
+        action.Content=Horizontal(title,edit);
         action.Height=34;
         action.Padding=new Thickness(10,0,9,0);
-        action.ToolTip=Ui.T("复制到 Codex 对话","Copy into a Codex chat");
+        action.ToolTip=Ui.T("打开派工教程和可编辑模板","Open the editable dispatch templates");
         AutomationProperties.SetName(action,action.ToolTip.ToString());
         return action;
     }
@@ -94,7 +156,7 @@ namespace SwarmDesktop {
         var action=Palette.Button("",onClick,Palette.Accent,Palette.OnAccent,10);
         var plus=LineIcon("M2.5,7 H11.5 M7,2.5 V11.5",Palette.OnAccent);
         plus.Margin=new Thickness(0,0,5,0);
-        action.Content=Horizontal(plus,OneLine(text,13,Palette.OnAccent));
+        action.Content=Horizontal(plus,TitleCaption(text,Palette.OnAccent));
         action.Height=TitleControlHeight;action.BorderThickness=new Thickness(0);
         action.Padding=new Thickness(11,0,12,0);
         AutomationProperties.SetName(action,text);

@@ -220,6 +220,7 @@ namespace SwarmDesktop {
         pane.Children.Add(footer);pane.Children.Add(Scroll(box));
         var panel=Palette.Box(pane,Palette.Panel,Palette.Border,15,20);
         panel.Width=wizard?490:448;
+        panel.MaxHeight=Math.Max(280,stage.ActualHeight-28);
         panel.Margin=new Thickness(12);
         panel.VerticalAlignment=VerticalAlignment.Center;
         panel.HorizontalAlignment=HorizontalAlignment.Center;

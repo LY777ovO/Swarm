@@ -413,7 +413,7 @@ namespace SwarmDesktop
             if (grid.Children.Count == 0 && !showHiddenTasks) {
                 var example=DispatchExample();
                 var empty=Palette.Stack(Flight(),OneLine(Ui.T("把对话变成协作","Start working together"),18),example,
-                    OneLine(Ui.T("复制示例到 Codex，或从这里新建任务。","Try the example in Codex or start a task here."),13,Palette.Faint));
+                    OneLine(Ui.T("在 Codex 的消息前加 $swarm，就能从原对话派工。","Start a message with $swarm to dispatch from Codex."),13,Palette.Faint));
                 foreach(FrameworkElement element in empty.Children){element.HorizontalAlignment=HorizontalAlignment.Center;element.Margin=new Thickness(0,0,0,9);}
                 example.Margin=new Thickness(0,4,0,8);
                 empty.Margin=new Thickness(0,Math.Max(0,(ActualHeight-410)*.38),0,0);body.Children.Add(empty);

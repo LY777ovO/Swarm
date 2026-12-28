@@ -8,6 +8,7 @@ namespace SwarmDesktop {
  sealed partial class Board {
     bool refreshingRoutes;
     DateTime retryRoute;
+    DateTime nextChatRoster;
     readonly Dictionary<string,DateTime> nextChatWorkerStart=new Dictionary<string,DateTime>();
     static IDictionary<string,object> Capacity(IDictionary<string,object> group){
         return Data.Map(Data.Get(Data.Map(Data.Get(group,"project")),"pool"));
@@ -62,6 +63,7 @@ namespace SwarmDesktop {
         if(refreshingRoutes||DateTime.UtcNow<retryRoute)return;
         refreshingRoutes=true;
         try{
+            await PublishChatRoster();
             await StartChatWorkers();
             foreach(var group in Swarms){
                 var pool=Capacity(group);
@@ -70,6 +72,22 @@ namespace SwarmDesktop {
             }
         }catch(Exception ex){retryRoute=DateTime.UtcNow.AddSeconds(30);Notify("自动派发将重试 · "+ex.Message,true);}
         finally{refreshingRoutes=false;}
+    }
+    async Task PublishChatRoster(){
+        if(DateTime.UtcNow<nextChatRoster||identities.Count==0)return;
+        nextChatRoster=DateTime.UtcNow.AddSeconds(12);
+        var localAccounts=ConnectedAccounts().Where(id=>!IsRemote(id)&&!External(id)&&Driver(id)=="codex")
+            .Select(id=>new{
+                id=id=="manager"?"local-main":id,
+                label=AccountName(id),
+                key=LoginKey(Identity(id)),
+                ready=!AccountLimits(id).Select(Data.Map).Any(limit=>Data.Number(limit,"used")>=100 &&
+                    (Data.Number(limit,"resetsAt")??Int64.MaxValue)>DateTimeOffset.UtcNow.ToUnixTimeSeconds())
+            }).Where(entry=>entry.key.Length==64).ToArray();
+        try{await runtime.Admin("/api/chat-workers",new{localAccounts});}
+        catch(InvalidOperationException){/* A prior hub version may still be running. */}
+        catch(System.Net.Http.HttpRequestException){/* Retry on the next roster refresh. */}
+        catch(TaskCanceledException){/* Retry on the next roster refresh. */}
     }
     async Task StartChatWorkers(){
         var targets=Swarms.Where(group=>Data.Text(Data.Map(Data.Get(group,"project")),"origin")=="codex-chat")
