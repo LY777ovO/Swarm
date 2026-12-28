@@ -7,9 +7,11 @@
 
 手上有好几个 Codex 账号，还得一个用完再切下一个？把它们都加到 Swarm，同一台电脑上就能一起做一个项目。一个改接口，一个补测试，各用各的额度，进度也在同一个窗口里看。
 
-![Swarm 并行派发任务、跟进测试结果并处理需求变更](https://github.com/user-attachments/assets/69555386-1fa5-4b7f-93c1-f5a2191f2fc8)
+<p align="center"><img width="550" alt="Swarm 并行派发任务、跟进测试结果并处理需求变更" src="https://github.com/user-attachments/assets/69555386-1fa5-4b7f-93c1-f5a2191f2fc8"></p>
 
 手边还有一台电脑？两台都打开 Swarm，用连接码连上，就可以一起做同一个项目。各自改代码，回主机看结果。
+
+<p align="center"><img width="550" alt="双机协作示意：用连接码配对，两台电脑并行改代码，提交回主机验收" src="https://github.com/user-attachments/assets/b098c9fc-bb1c-42fe-b90d-8b2136b99f29"></p>
 
 从一条 Codex 对话开始，挑几个适合的帮手。Codex、Claude Code、Cursor、TRAE、Antigravity、DeepSeek API 和 Ollama 本地模型都可以加入。做到一半想改主意？回原来的对话说一声。
 
@@ -26,7 +28,7 @@ Windows 解压整个目录后打开 `Swarm.exe`。需要 Node.js 24+、Git 和 .
 
 ## 同一个活儿，能快多少？
 
-![同一任务下单 Codex 串行和双账号并行的耗时及 token 对照](https://github.com/user-attachments/assets/cec26ede-cd7a-4201-a098-7db9b26f0468)
+<p align="center"><img width="520" alt="单账号 26.21 秒、38,935 token，双账号 15.79 秒、31,772 token" src="https://github.com/user-attachments/assets/8438ea68-3e3c-49b5-aefb-6b34946cb7fd"></p>
 
 双账号并行后，耗时从 **26.21 秒降至 15.79 秒（−39.7%）**，token 从 **38,935 降至 31,772（−18.4%）**。同任务、同模型，每组各跑一次，均通过 10/10 项验收。[测试细节](docs/release-notes.md#同设备消耗测试)
 

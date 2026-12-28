@@ -6,6 +6,7 @@ $shared=@(
  'public/index.html','public/style.css','public/board.js','skills/swarm-handoff/SKILL.md',
  'desktop/icons/LICENSE','docs/setup.md','docs/verification.md','docs/media/accounts.gif','docs/media/dispatch.gif'
  'docs/release-notes.md','docs/media/usage-benchmark-en.png','docs/media/usage-benchmark-zh.png','docs/media/pairing.gif','docs/media/pairing-en.gif'
+ 'docs/media/benchmark-card-en.png','docs/media/benchmark-card-zh.png','docs/media/two-pc-en.gif','docs/media/two-pc-zh.gif'
 )
 $shared+=('api-worker chat clients codex hub manager mcp pairing state util worker workspaces'.Split(' ')|ForEach-Object{"lib/$_.mjs"})
 $src=$shared+@('mac/Swarm.c','mac/app.js','mac/style.css','mac/index.html','mac/server.mjs','mac/pack.py','test/mac.test.mjs','test/identity.test.mjs','Pack.ps1','.gitignore','desktop/Build.cmd','desktop/Swarm.ico','desktop/prepare_font.py','test/MotionPreview.cs')
