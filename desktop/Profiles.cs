@@ -50,7 +50,7 @@ namespace SwarmDesktop {
                 }
                 histories.Remove("manager");recentRead.Remove("manager");models.Remove("manager");
                 sessionSearch.Remove("manager");expandedAccount=null;CloseFlyout();
-                Notify(Ui.T("桌面端已切换工作区。原任务仍绑定原工作区。","Workspace changed. Existing tasks keep their original workspace."));
+                Notify(Ui.T("已切换工作区。正在做的任务继续由原账号处理。","Workspace switched. Existing tasks stay with their original account."));
             }
             currentLogin=next;
         }
@@ -340,7 +340,7 @@ namespace SwarmDesktop {
         root.Children.Add(list);
     }
     async Task AddCodexProfile(string label,bool saved=true){
-        if(!Confirm(Ui.T("添加 Codex 账号","Add a Codex account"),saved?Ui.T("请在登录页选择 ","On the sign-in page, select ")+label+Ui.T("。登录信息单独保存，当前工作区不受影响。",". Your current workspace stays connected."):Ui.T("在 Codex 登录页选择账号和 Team。每次添加都会单独保存登录状态，可以和当前账号同时工作。","Select an account and workspace. This login stays separate and can work alongside your current one."),Ui.T("前往登录","Sign in")))return;
+        if(!Confirm(Ui.T("添加 Codex 账号","Add a Codex account"),saved?Ui.T("请在登录页选 ","On the sign-in page, select ")+label+Ui.T("。手头这个账号会继续在线。",". Your current workspace stays connected."):Ui.T("在登录页选账号和工作区。加好以后，两个账号就能一起干活。","Pick an account and workspace on the sign-in page. Once it’s added, both accounts can work at once."),Ui.T("前往登录","Sign in")))return;
         var id="agent-"+Guid.NewGuid().ToString("N").Substring(0,7);
         var profile="local-"+id.Substring(6);
         await RegisterAfterLogin(id,profile,label);

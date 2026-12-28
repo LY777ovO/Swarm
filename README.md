@@ -1,15 +1,17 @@
 <p align="center"><img src="docs/media/logo.png" width="76" alt="Swarm"></p>
 <h1 align="center">Swarm</h1>
-<p align="center">Run your coding agents together, on one PC or across two.</p>
+<p align="center">Get your coding agents on the same project.</p>
 <p align="center"><a href="https://github.com/LY777ovO/Swarm/releases">Download</a> · <a href="docs/media/swarm-launch-30s.mp4">Watch the demo</a> · <a href="README.zh-CN.md">简体中文</a></p>
 
 ![Swarm tracks parallel agents, a failed test, and a follow-up in the same task](docs/media/dispatch-en.gif)
 
-## Why Swarm?
+## Give both accounts something to do
 
-- **Run two Codex accounts side by side.** Give one account the API and the other the UI. Each uses its own quota. Check both from one window.
-- **Work on the same project from two PCs.** Connect them with a one-time code, run agents on both machines, and follow their progress and commits from the host.
-- **Choose your crew.** Start from a Codex chat and let it split the work across Codex, Claude Code, Cursor, TRAE, Antigravity, a model API such as DeepSeek, or a local Ollama model. Follow progress and revise the task in the same chat.
+Give one Codex account the API and the other the UI. Both can work at once on the same PC, each with its own quota.
+
+Got a second PC? Open Swarm on both, connect with a code, and work on the same project. Follow the work and review commits from the host.
+
+Start from a Codex chat and pick who helps out. Use Codex, Claude Code, Cursor, TRAE, Antigravity, an API like DeepSeek, or a local Ollama model. Change of plan? Just say so in the same chat.
 
 ## Download
 
@@ -20,7 +22,7 @@
 
 On Windows, extract the full folder and open `Swarm.exe`. You’ll need Node.js 24+, Git, .NET Framework 4.8, and a signed-in Codex CLI on the host. Start from a project with at least one Git commit.
 
-**Work across two PCs.** Download Swarm on both Windows PCs and connect them to the same LAN or private network. On the host, choose **Devices & accounts → Invite device**. On the second PC, choose **Join host** and enter the code. You can now run agents on both PCs to work on the same project. [Connection guide](docs/setup.md)
+**Team up with another PC.** Put both Windows PCs on the same LAN or private network. Choose **Invite device** on the host and **Join host** on the second PC. Once you enter the code, pick an account from each PC when you start a task. [Connection guide](docs/setup.md)
 
 ## Single-device benchmark
 

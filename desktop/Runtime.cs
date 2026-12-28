@@ -94,7 +94,7 @@ namespace SwarmDesktop
                 Ui.T("先停止当前执行端，等已领取的任务结束后再加入其他主机。","Stop the current worker and let it finish active tasks before joining another host."));
             var identity=driver=="codex"?await Identity(codexProfile,true):await ClientCheck(driver,slot);
             if(!Data.Flag(identity,"authenticated"))throw new InvalidOperationException(
-                Ui.T("请先连接所选执行端，再加入主机。","Connect the selected worker on this computer before joining a host."));
+                Ui.T("这个账号还没连上。先在这台电脑登录，再用连接码加入。","This account isn’t connected yet. Sign in on this PC, then try the code again."));
             var connection=await Codex("join-lan",null,null,json.Serialize(new{code,driver,loginKey=Data.Text(identity,"loginKey")}));
             connection["driver"]=driver;
             connection["slot"]=slot;

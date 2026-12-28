@@ -75,9 +75,9 @@ namespace SwarmDesktop {
             Palette.Inset,Brushes.Transparent,14,0);
         meta.Margin=new Thickness(0,9,0,12);
         var total=OneLine("",11,Palette.Muted);
-        var header=Palette.Pair(AccentText(Ui.T("执行端","Workers"),13),total);
+        var header=Palette.Pair(AccentText(Ui.T("谁来一起做","Who’s helping?"),13),total);
         header.Margin=new Thickness(0,0,0,5);
-        var pool=ResourcePicker(counts,delegate{total.Text=Ui.T("自动分配 · 每账号最多 4","Auto · up to 4 per account");},draft);
+        var pool=ResourcePicker(counts,delegate{total.Text=Ui.T("自动分工 · 每账号同时最多 4 个","Auto-assign · Up to 4 at once per account");},draft);
         var scroller=Scroll(pool);scroller.MaxHeight=160;
         return Palette.Stack(goal,meta,header,scroller);
     }

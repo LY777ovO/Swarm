@@ -435,7 +435,7 @@ namespace SwarmDesktop
             string draft;
             if (drafts.TryGetValue(DraftId(key), out draft)) composer.Text = draft;
             composer.FontSize=13;composer.Padding=new Thickness(6,5,6,4);
-            var placeholder = Palette.Text(taskChat ? Ui.T("补充需求，或询问进展","Ask for an update or change the task") : Ui.T("和 Codex 一起工作","Work with Codex"), 13, Palette.Faint);
+            var placeholder = Palette.Text(taskChat ? Ui.T("问问进度，或者说说想改哪里","Ask how it’s going or change the plan") : Ui.T("今天想做点什么？","What are we working on today?"), 13, Palette.Faint);
             placeholder.IsHitTestVisible = false;
             placeholder.Margin = new Thickness(8,5,0,0);placeholder.Opacity=.64;
             QuietHint(composer,placeholder);

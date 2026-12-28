@@ -1,8 +1,8 @@
 # Swarm 0.2.0 Preview
 
-- **Two accounts on one PC.** Run both Codex accounts in parallel with independent quotas.
-- **Work on the same project from two PCs.** Connect with a code, run agents on both machines, and review their work from the host.
-- **Bring your own workers.** Continue a Codex chat and pick among coding agents, model APIs, or a local model.
+One Codex account can handle the API while the other handles the UI. Got another PC? Open Swarm on both machines, connect with a code, and work on the same project together.
+
+双账号不用排队，一台电脑上就能同时开工。手边还有另一台电脑？两台都打开 Swarm，用连接码连上，就能一起做同一个项目。
 
 [Windows connection guide](setup.md) · [macOS setup](macos.md)
 
@@ -19,7 +19,7 @@ On the same Windows device and invoice validation and totals task, one Codex acc
 
 Both modes used the same two work orders, gpt-5.6-luna at low reasoning, and the same acceptance suite. The single-worker mode used two fresh sessions serially. Timing runs from workspace creation through acceptance. Codex returned file contents for Swarm to validate and apply. The plan was scripted. Figures cover one successful run per mode and omit retries and model planning.
 
-Both workers delivered after a desktop workspace switch. The coordinator rejected a new claim from the wrong workspace.
+Both jobs finished after switching workspaces in the desktop app. New jobs still went to the account they were assigned to.
 
 ## 中文
 
@@ -31,4 +31,4 @@ Both workers delivered after a desktop workspace switch. The coordinator rejecte
 
 在同一台 Windows 电脑上完成同一个发票校验与金额计算任务。单 Codex 账号串行耗时 **26.21 秒**，使用 **38,935 token**。双 Codex 账号并行耗时 **15.79 秒**，使用 **31,772 token**，并行时账号 A 用了 **19,502 token**，账号 B 用了 **12,270 token**。本次总耗时减少 **39.7%**，token 减少 **18.4%**，两组均通过 **10/10 项验收**。每种方式仅测一次，由脚本固定分工，重试和模型规划开销未计入。
 
-切换桌面工作区后，两个进行中的任务均正常交付。协调器拒绝了错误工作区领取新任务。
+测试中途切了一次桌面工作区，手上的两个任务都跑完了。换过去的账号也没领到分给别人的新任务。

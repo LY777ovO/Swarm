@@ -1,27 +1,33 @@
-# Swarm for macOS · Universal preview
+# Swarm on a Mac
 
-Apple Silicon + Intel · macOS 12+ launcher · Node.js 24+ · Git · Codex CLI
+Apple Silicon and Intel
 
-The universal archive includes an AppKit launcher for both Apple Silicon and Intel. The app is unsigned. macOS may prompt you to approve it before opening.
+Unzip the download to get `Swarm.app`. macOS may ask you to approve the unsigned app the first time you open it.
 
-1. Install Git, Node.js 24+ and Codex CLI with `app-server` and `queue`. The launcher checks Homebrew, `/usr/local/bin`, `~/.local/bin` and `~/.npm-global/bin`.
-2. Run `codex login` and start a conversation in a committed Git project. For an additional workspace, use the commands below.
-3. Extract the archive and open Swarm.app. Choose a workspace, select a chat, enter a goal and pick the workers. Swarm dispatches jobs automatically, up to four per selected account. Use Refresh to check progress. Quit only after tasks finish.
+1. Install Git, Node.js 24+ and a Codex CLI with `app-server` and `queue`.
+2. Run `codex login` and pick a project with at least one Git commit.
+3. Open Swarm, choose a chat, and tell it what to do. Pick who should help, then click **Start task**. Use **Refresh** to check in and let the jobs finish before quitting.
+
+Want to bring a second Codex account? Give it its own sign-in folder.
 
 ```sh
 mkdir -p "$HOME/Library/Application Support/Swarm/profiles/studio"
 CODEX_HOME="$HOME/Library/Application Support/Swarm/profiles/studio" codex login
 ```
 
-## 中文说明
+## 在 Mac 上开工
 
-下载通用包并解压即可获得 Swarm.app，支持 Apple Silicon 和 Intel。请先安装 Node.js 24+、Git 和支持 `app-server`、`queue` 的 Codex CLI。应用未签名，首次打开时系统可能拦截。
+下载通用包，解压后打开 `Swarm.app`。Apple Silicon 和 Intel 都用这个包。应用未签名，第一次打开时 macOS 可能需要你手动确认。
 
-在终端用 `codex login` 登录主工作区。用上面的命令添加第二个，目录名 studio 可换成小写字母、数字或连字符。已有对话的项目需有 Git 提交。打开应用后点工作区、选对话、写目标、勾选执行端。Swarm 自动派发，每账号最多同时执行 4 个任务。刷新查看进度，等任务结束后再退出。Mac 暂未移植 Windows 的 Skills 管理、设备配对向导和图形化密钥编辑器。
+先装好 Node.js 24+、Git 和支持 `app-server`、`queue` 的 Codex CLI，在终端用 `codex login` 登录。进 Swarm 选个对话，说说这次要做什么，再勾上帮手。想带第二个 Codex 账号一起做？用上面的命令，给它单独建个目录。
 
-## Extra profiles · 更多账号
+看进度时点「刷新」，等手上的活儿跑完再退出。双机连接入口在 Windows 版。
 
-Optional file at `~/Library/Application Support/Swarm/clients.json`. Use trusted absolute CLI paths and distinct signed-in profiles. API keys come from launcher environment variables. Restart after edits. Keep the file private. 只填写可信的 CLI 路径。API 密钥从启动环境读取，配置文件只写变量名。修改后重启。可在已配置环境变量的终端直接启动 `Swarm.app/Contents/MacOS/Swarm`。
+## Bring another tool · 再加个帮手
+
+To add a CLI, a model API or Ollama, create `~/Library/Application Support/Swarm/clients.json`. Use full paths for CLIs and put API keys in environment variables. Restart Swarm after saving.
+
+想加 Claude、模型 API 或 Ollama？在上面的路径建一个配置文件，照着下面的例子填。CLI 写完整路径，API 写环境变量的名字。保存后重启 Swarm。
 
 ```json
 [

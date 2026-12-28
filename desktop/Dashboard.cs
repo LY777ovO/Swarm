@@ -311,7 +311,7 @@ namespace SwarmDesktop
                 {
                     if(historyLoading.Contains(account))list.Children.Add(LoadingThreads());
                     else {
-                        var captionEmpty=Palette.Text(historyErrors.ContainsKey(account)?"读取失败，请刷新重试":"暂无对话",12,Palette.Faint);
+                        var captionEmpty=Palette.Text(historyErrors.ContainsKey(account)?Ui.T("对话没加载出来，点刷新再试一次。","The chats didn’t load. Try refreshing."):Ui.T("还没聊过，开个新聊天吧。","No chats yet. Start one when you’re ready."),12,Palette.Faint);
                         captionEmpty.Margin=new Thickness(9,8,0,0);list.Children.Add(captionEmpty);
                     }
                     return;
@@ -441,7 +441,7 @@ namespace SwarmDesktop
             var lanes=children.Select((item,i)=>ChildActivity(group,item,i)).ToArray();
             var content=Palette.Stack(DispatchMap(group,children,lanes));
             
-            if(children.Length==0)content.Children.Add(Palette.Text("等待主会话派发任务",13,Palette.Faint));
+            if(children.Length==0)content.Children.Add(Palette.Text(Ui.T("分好的任务会出现在这里。","Tasks will show up here as they’re assigned."),13,Palette.Faint));
             var log=Palette.Stack();TaskLog(log,group);
             if(log.Children.Count>0){
                 log.Children.RemoveAt(0);
@@ -578,14 +578,14 @@ namespace SwarmDesktop
             var fields=OrderForm(intent,name,path,options,draft);
             var skills=SkillsForManager();
 
-            if (!Sheet(Ui.T("设置协作任务","Set up your team"), Ui.T("主会话  ·  ","Lead  ·  ")+(reference.Title.Length>32?reference.Title.Substring(0,32)+"…":reference.Title), null, fields, Ui.T("开始协作","Start"), delegate {
-                if (!options.Values.Any(n => n > 0)) return "请至少选择一个可用的 Agent。";
-                if (String.IsNullOrWhiteSpace(intent.Text) || String.IsNullOrWhiteSpace(name.Text)) return "请填写任务名称和交付目标。";
-                if (name.Text.Trim().Length>90)return "任务名称请控制在 90 个字符以内。";
-                if (!System.IO.Directory.Exists(path.Text.Trim())||!System.IO.Path.IsPathRooted(path.Text.Trim()))return "请填写已有 Git 仓库的完整路径。";
+            if (!Sheet(Ui.T("设置协作任务","Set up your team"), Ui.T("从这条对话开始  ·  ","Starting from  ·  ")+(reference.Title.Length>32?reference.Title.Substring(0,32)+"…":reference.Title), null, fields, Ui.T("开始协作","Start"), delegate {
+                if (!options.Values.Any(n => n > 0)) return Ui.T("先勾一个能接任务的帮手。","Pick at least one available worker.");
+                if (String.IsNullOrWhiteSpace(intent.Text) || String.IsNullOrWhiteSpace(name.Text)) return Ui.T("给任务起个名字，再说说这次要做什么。","Name the task and describe what you want to do.");
+                if (name.Text.Trim().Length>90)return Ui.T("任务名太长了，缩到 90 字以内就行。","Keep the task name to 90 characters or fewer.");
+                if (!System.IO.Directory.Exists(path.Text.Trim())||!System.IO.Path.IsPathRooted(path.Text.Trim()))return Ui.T("用「浏览」选一个已有的 Git 项目。","Use Browse to choose an existing Git project.");
                 var repo=new System.IO.DirectoryInfo(path.Text.Trim());
                 while(repo!=null && !System.IO.Directory.Exists(System.IO.Path.Combine(repo.FullName,".git")) && !System.IO.File.Exists(System.IO.Path.Combine(repo.FullName,".git")))repo=repo.Parent;
-                if(repo==null)return "此目录不属于 Git 仓库。请改选有提交记录的项目目录。";
+                if(repo==null)return Ui.T("这里没找到 Git 仓库。换一个有提交记录的项目目录。","There’s no Git repository here. Choose a project with at least one commit.");
                 if (intent.Text.Length + path.Text.Length + skills.Length > 2350) return "目标和选中的技能超过单条消息长度，请精简后重试。";
                 return "";
             },null,previous==null?null:(Action)delegate{

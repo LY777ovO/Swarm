@@ -67,7 +67,7 @@ namespace SwarmDesktop
             toolbar.Content=Toolbar(Ui.T("设备与账号","Devices & accounts"),Horizontal(restore,addDevice,joinHost,addAccount));
             if(runtime.HasJoinedHost){
                 var live=runtime.JoinedWorkerRunning;
-                var signal=OneLine(live?Ui.T("已加入主机 · 执行端运行中","Joined host · Worker running"):Ui.T("已保存主机 · 执行端已暂停","Host saved · Worker paused"),13,Palette.Muted);
+                var signal=OneLine(live?Ui.T("已连上主机，可以接任务","Connected and ready for tasks"):Ui.T("已暂停接任务","Worker paused"),13,Palette.Muted);
                 var toggle=Small(live?Ui.T("停止接单","Stop accepting jobs"):Ui.T("恢复连接","Reconnect"),delegate{
                     try{
                         if(runtime.JoinedWorkerRunning)runtime.PauseJoinedWorker();
@@ -211,14 +211,14 @@ namespace SwarmDesktop
             var hosts=Data.List(info,"addresses").Select(Convert.ToString).ToArray();
             var active=Data.Text(info,"url");
             if(active.Length==0&&hosts.Length==0){
-                Alert(Ui.T("当前没有可用的私网地址。请确认两台电脑已连接同一局域网或私网。","Join a local or private network to invite a device."));
+                Alert(Ui.T("还没找到可用的网络地址。把两台电脑连到同一个局域网或私网，再试一次。","No network address found. Put both PCs on the same LAN or private network and try again."));
                 return;
             }
             string host=active.Length>0?new Uri(active).Host:hosts[0];
             if(active.Length==0&&hosts.Length>1){
                 var addresses=new ComboBox{ItemsSource=hosts,SelectedIndex=0,MinWidth=200};
                 if(!Sheet(Ui.T("邀请电脑","Invite device"),
-                    Ui.T("选择另一台电脑能访问的局域网或私网地址。","Choose the interface the other computer can reach."),null,
+                    Ui.T("选一个另一台电脑能访问的地址。","Pick an address the other computer can reach."),null,
                     Field(Ui.T("连接地址","Network address"),addresses),Ui.T("生成连接码","Generate code")))return;
                 host=Convert.ToString(addresses.SelectedItem);
             }
@@ -233,8 +233,8 @@ namespace SwarmDesktop
         bool InviteCodeSheet(string value,string address)
         {
             var code=Input(false);code.Text=value;code.IsReadOnly=true;
-            var detail=Ui.T("在另一台电脑打开 Swarm，选择「加入主机」并粘贴连接码。连接码 5 分钟内有效，只能用一次。",
-                "Open Swarm on the other computer, choose Join host and paste the code. The code expires in 5 minutes and can be used once.");
+            var detail=Ui.T("把这串码带到另一台电脑，在 Swarm 里点「加入主机」。码只能用一次，5 分钟内有效。",
+                "Take this code to the other PC and choose Join host in Swarm. It’s good for one use in the next 5 minutes.");
             var hint=OneLine(address,12,Palette.Muted);hint.Margin=new Thickness(0,8,0,0);
             var form=Palette.Stack(Field(Ui.T("连接码","Connection code"),RoundedInput(code,"SW1-…")),hint);
             return Sheet(Ui.T("邀请电脑","Invite device"),detail,null,form,Ui.T("复制连接码","Copy code"));
@@ -278,11 +278,11 @@ namespace SwarmDesktop
                     delegate{selected=target;paint();})).ToArray());
             };
             var form=Palette.Stack(Field(Ui.T("连接码","Connection code"),RoundedInput(code,"SW1-…")),
-                Field(Ui.T("本机执行端","Local worker"),picker));
+                Field(Ui.T("这台电脑用谁接任务","Who will work on this PC?"),picker));
             var ok=Sheet(Ui.T("加入主机","Join host"),
-                Ui.T("粘贴连接码，再选择这台电脑用哪个账号接任务。","Paste a connection code and choose which account will run tasks on this computer."),
+                Ui.T("贴上主机发来的连接码，再挑个账号或模型帮忙。","Paste the invite code, then pick an account or model."),
                 null,form,Ui.T("连接","Connect"),
-                delegate{return code.Text.Trim().StartsWith("SW1-",StringComparison.Ordinal)?"":Ui.T("请输入完整的连接码","Paste the complete connection code");});
+                delegate{return code.Text.Trim().StartsWith("SW1-",StringComparison.Ordinal)?"":Ui.T("连接码从 SW1- 开头。把整串码复制过来即可。","Paste the full code, starting with SW1-.");});
             selection=selected;
             return ok;
         }
@@ -301,7 +301,7 @@ namespace SwarmDesktop
             }
             await runtime.JoinLan(code.Text.Trim(),selected.Driver,selected.Id,selected.Profile);
             RenderBoard();
-            Notify(ProviderTitle(selected.Driver)+Ui.T(" 已加入主机，等待领取任务"," joined the host. Waiting for work."));
+            Notify(ProviderTitle(selected.Driver)+Ui.T(" 已就位，主机现在可以给它派任务。"," is ready. Start a task from the host when you’re set."));
         }
 
         async Task ManualAgent()

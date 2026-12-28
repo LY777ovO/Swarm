@@ -124,7 +124,7 @@ namespace SwarmDesktop {
     async Task ChooseSource(TaskDraft draft,Action previous) {
         var accounts=ConnectedAccounts().Where(id=>!IsRemote(id)&&!External(id)).ToArray();
         if(accounts.Length==0){
-            if(Confirm("连接本机账号","选择一个已登录的本机 Codex 账号作为主会话，再从它的对话发起协作。",Ui.T("添加账号","Add account")))await AddAgent();
+            if(Confirm(Ui.T("先连一个 Codex 账号","Connect a Codex account"),Ui.T("登录后，挑一条对话来带队。","Sign in, then pick a chat to lead the task."),Ui.T("添加账号","Add account")))await AddAgent();
             return;
         }
         string account=null;
@@ -243,7 +243,7 @@ namespace SwarmDesktop {
         field.TextChanged+=delegate{selected=null;snippet.Children.Clear();sync();if(account!=null)draw();};
         if(draft.Source!=null)foreach(var id in accounts)if(draft.Source.StartsWith(id+"/")){load(id);break;}
         if(account==null&&screenshot==null)load(accounts[0]);
-        var accept=Sheet(Ui.T("新建协作任务","New task"),"选择主会话",null,panel,Ui.T("下一步","Next"),delegate{return selected==null?"请先选择一条对话。":"";},delegate(Button btn){next=btn;sync();});
+        var accept=Sheet(Ui.T("新建协作任务","New task"),Ui.T("从哪条对话开始？","Which chat should lead?"),null,panel,Ui.T("下一步","Next"),delegate{return selected==null?Ui.T("先挑一条对话。","Pick a chat to get started."):"";},delegate(Button btn){next=btn;sync();});
         closed=true;
         if(generation!=profileVersion){Notify("账号已切换，请重新发起协作");return;}
         if(createNew&&account!=null){OpenAccount(account);NewSolo(account);return;}

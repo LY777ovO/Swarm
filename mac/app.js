@@ -26,8 +26,8 @@ async function openChat(id,session,created){
  make(form,'small',session.cwd);
  const goal=make(form,'textarea');goal.placeholder=t('这次想完成什么？','What would you like to build?');
  const crew=make(form,'fieldset',null,'crew');
- make(crew,'legend',t('执行端','Workers'));
- make(crew,'small',t('自动分配 · 每账号最多 4','Auto · up to 4 per account'));
+ make(crew,'legend',t('谁来一起做','Who’s helping?'));
+ make(crew,'small',t('自动分工 · 每账号同时最多 4 个','Auto-assign · Up to 4 at once per account'));
  const slots={};
  for(const a of accounts){
    const row=make(crew,'label',null,'worker');
@@ -35,7 +35,7 @@ async function openChat(id,session,created){
    make(row,'span',a.name);
    make(row,'small',a.kind);
  }
- make(form,'small',t('模型 API 可选。选中后，任务说明和范围内的代码会发送给所选模型。','API profiles are opt-in. Selected models receive the task and scoped code.'));
+ make(form,'small',t('勾选模型 API 后，Swarm 会把任务和分给它的文件发过去。','If you pick a model API, Swarm sends it the task and its assigned files.'));
  button(form,t('开始协作','Start task'),async()=>{
   const pool=Object.fromEntries(Object.entries(slots).filter(([,n])=>n.checked).map(([k])=>[k,4]));
   await call('start',{id,thread:session.id,text:goal.value,pool});await show('tasks');
@@ -77,11 +77,11 @@ async function show(next){
  if(next==='accounts'||!accounts.length){const found=await call('scan');if(ticket!==version)return;accounts=found}
  if(next==='accounts'){
    accounts.forEach(card);
-   notice.textContent=accounts.length?t('选择工作区，继续已有对话。','Choose a workspace to continue a conversation.'):t('未找到登录。请在终端运行 codex login 后刷新。','Run codex login in Terminal, then refresh.');
+   notice.textContent=accounts.length?t('挑个工作区，接着聊。','Pick a workspace and pick up where you left off.'):t('先在终端运行 codex login，再回来点刷新。','Run codex login in Terminal, then refresh here.');
    return;
  }
  const groups=await call('state');if(ticket!==version)return;
- notice.textContent=groups.length?'':t('暂无任务','No tasks yet');
+ notice.textContent=groups.length?'':t('还没开工。先去账号里挑一条对话。','Nothing in flight yet. Pick a chat under Accounts to get started.');
  for(const group of groups){
    const c=make(area,'article');make(c,'h3',group.project.title);
    const jobs=Object.values(group.tasks);
