@@ -109,7 +109,7 @@ namespace SwarmDesktop
 
         FrameworkElement Toolbar(string label, UIElement action)
         {
-            var heading = new DockPanel();
+            var heading = new DockPanel{VerticalAlignment=VerticalAlignment.Center,Margin=new Thickness(0,0,8,0)};
             if(page=="sessions" || page=="swarm"){
                 var back=Tool(Ui.T("返回","Back"),"\uE72B",Back);
                 back.Margin=new Thickness(-7,0,8,0);
@@ -119,11 +119,58 @@ namespace SwarmDesktop
                 var recent=Tool("历史对话","\uE81C",ToggleRail);
                 heading.Children.Add(recent);
             }
-            heading.Children.Add(AccentText(label,16));
+            var headline=AccentText(label,16);
+            heading.Children.Add(headline);
             var header = Palette.Pair(heading,action);
-            header.Margin = new Thickness(22, 0, 14, 0);
+            header.Margin = new Thickness(20, 0, 9, 0);
+            header.Height = TitleControlHeight;
+            var group = action as FrameworkElement;
+            if(group!=null)group.VerticalAlignment=VerticalAlignment.Center;
+            var actions = action as StackPanel;
+            if(actions!=null){
+                foreach(var button in actions.Children.OfType<Button>())AlignTitleControl(button);
+                Action setCompact=delegate{
+                    var width=toolbar.ActualWidth;
+                    var compact=width>0 && width<415;
+                    headline.Text=compact&&page=="devices"?Ui.T("设备与账号","Devices"):label;
+                    headline.ToolTip=headline.Text!=label?label:null;
+                    foreach(var button in actions.Children.OfType<Button>()){
+                        var title=button.Tag as TextBlock;
+                        if(title!=null)title.Visibility=compact?Visibility.Collapsed:Visibility.Visible;
+                    }
+                };
+                setCompact();
+                header.SizeChanged+=delegate{setCompact();};
+            }
+            var single = action as Button;
+            if(single!=null)AlignTitleControl(single);
             WindowChrome.SetIsHitTestVisibleInChrome(action, true);
             return header;
+        }
+
+        static void AlignTitleControl(Button button)
+        {
+            button.Height=TitleControlHeight;
+            button.VerticalAlignment=VerticalAlignment.Center;
+            button.VerticalContentAlignment=VerticalAlignment.Center;
+            button.Padding=new Thickness(button.Padding.Left,0,button.Padding.Right,0);
+        }
+
+        static Button TitleAction(string text,string geometry,RoutedEventHandler onClick,bool emphasize=false)
+        {
+            var foreground=emphasize?Palette.Amber:Palette.Muted;
+            var button=Palette.Button("",onClick,emphasize?Palette.AmberBack:Brushes.Transparent,foreground,8);
+            var title=OneLine(text,13,foreground);
+            title.Margin=new Thickness(6,0,0,0);
+            button.Content=Horizontal(LineIcon(geometry,foreground),title);
+            button.Tag=title;
+            button.Margin=new Thickness(0,0,5,0);
+            button.Padding=new Thickness(8,0,8,0);
+            button.BorderBrush=Brushes.Transparent;
+            button.ToolTip=text;
+            AutomationProperties.SetName(button,text);
+            AlignTitleControl(button);
+            return button;
         }
 
         Button Nav(string route, string label, string symbol)
@@ -289,9 +336,10 @@ namespace SwarmDesktop
                 Choose(source,choices);
             });
             source.ToolTip=skillSource==0?"按本机技能目录筛选":SkillRoot(skillSource);
-            source.Margin=new Thickness(9,0,0,0);source.Height=36;source.MinWidth=116;
+            source.Margin=new Thickness(8,0,0,0);source.Height=36;source.MinWidth=116;
+            source.Padding=new Thickness(10,0,10,0);
             AutomationProperties.SetName(source,"技能来源 "+sources[skillSource]);
-            search.Height=37;
+            search.Height=36;
             var list = new System.Windows.Controls.Primitives.UniformGrid { Columns = 2 };
             var scroll=Scroll(list);
             scroll.Margin=new Thickness(14,0,12,13);

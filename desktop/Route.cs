@@ -8,6 +8,7 @@ namespace SwarmDesktop {
  sealed partial class Board {
     bool refreshingRoutes;
     DateTime retryRoute;
+    readonly Dictionary<string,DateTime> nextChatWorkerStart=new Dictionary<string,DateTime>();
     static IDictionary<string,object> Capacity(IDictionary<string,object> group){
         return Data.Map(Data.Get(Data.Map(Data.Get(group,"project")),"pool"));
     }
@@ -61,6 +62,7 @@ namespace SwarmDesktop {
         if(refreshingRoutes||DateTime.UtcNow<retryRoute)return;
         refreshingRoutes=true;
         try{
+            await StartChatWorkers();
             foreach(var group in Swarms){
                 var pool=Capacity(group);
                 var available=pool.Keys.Where(k=>ReadyWorker(k)&&LoginMatches(group,k)).ToDictionary(k=>k,k=>(int)(Data.Number(pool,k)??1));
@@ -68,6 +70,21 @@ namespace SwarmDesktop {
             }
         }catch(Exception ex){retryRoute=DateTime.UtcNow.AddSeconds(30);Notify("自动派发将重试 · "+ex.Message,true);}
         finally{refreshingRoutes=false;}
+    }
+    async Task StartChatWorkers(){
+        var targets=Swarms.Where(group=>Data.Text(Data.Map(Data.Get(group,"project")),"origin")=="codex-chat")
+            .SelectMany(group=>Units(group).Where(task=>Data.Text(task,"status")=="queued" && LoginMatches(group,Data.Text(task,"target"))))
+            .Select(task=>Data.Text(task,"target")).Where(id=>id.Length>0).Distinct().ToArray();
+        foreach(var id in targets){
+            var slot=Data.Map(Data.Get(Agents,id));
+            if(Data.Text(slot,"device")!="local"||!Available(slot)||runtime.LocalWorkerRunning(id)||Data.Online(Worker(slot)))continue;
+            var account=id=="local-main"?"manager":id;
+            if(!Data.Flag(Identity(account),"authenticated"))continue;
+            DateTime next;
+            if(nextChatWorkerStart.TryGetValue(id,out next)&&DateTime.UtcNow<next)continue;
+            nextChatWorkerStart[id]=DateTime.UtcNow.AddSeconds(30);
+            await runtime.StartAgent(state,slot);
+        }
     }
     FrameworkElement RecoveryAction(IDictionary<string,object> group){
         var action=Small(Ui.T("恢复协作","Resume"),delegate{

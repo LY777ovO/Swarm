@@ -15,6 +15,8 @@ Got a second PC? Open Swarm on both, connect with a code, and work on the same p
 
 Start from a Codex chat and pick who helps out. Use Codex, Claude Code, Cursor, TRAE, Antigravity, an API like DeepSeek, or a local Ollama model. Change of plan? Just say so in the same chat.
 
+**Dispatch from Codex.** Connect once, then type `$swarm` with a task in the existing chat. Check progress and review deliveries from the same conversation. [Setup](docs/setup.md#从-codex-对话派工)
+
 <details>
 <summary>See a task run in the app</summary>
 

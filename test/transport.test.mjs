@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { once } from 'node:events';
-import { execFileSync } from 'node:child_process';
+import { execFileSync, spawn } from 'node:child_process';
+import { randomUUID } from 'node:crypto';
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -189,6 +190,36 @@ createServer(async (req,res)=>{
     const combined = await manager('/api/integrate', { workspace });
     assert.equal(combined.review, true, combined.log);
     execFileSync(process.execPath, [checks], { cwd: combined.path, stdio: 'pipe' });
+
+    async function mcpCall(method, params) {
+      const bridge = spawn(process.execPath, ['cli.mjs', 'mcp', '--url', url], { stdio: ['pipe', 'pipe', 'inherit'] });
+      bridge.stdin.end(JSON.stringify({ jsonrpc: '2.0', id: 1, method, params }) + '\n');
+      let output = '';
+      for await (const chunk of bridge.stdout) output += chunk;
+      return JSON.parse(output).result;
+    }
+    const discovered = await mcpCall('tools/list', {});
+    assert.ok(discovered.tools.some(tool => tool.name === 'swarm_start'));
+    const chat = {
+      requestId: randomUUID(), thread: randomUUID(), title: 'Orders from Codex',
+      cwd: join(scratch, 'hub', 'repository'), requirement: 'Filter orders',
+      pool: { 'fixture-api': 1 },
+      tasks: [{ id: 'filter', title: 'Filters', brief: 'Write filter settings', scope: ['contract.json'] }],
+    };
+    const callStart = arguments_ => mcpCall('tools/call', { name: 'swarm_start', arguments: arguments_ });
+    const rejected = await callStart({ ...chat, tasks: [{ ...chat.tasks[0], scope: ['../outside'] }] });
+    assert.equal(rejected.isError, true);
+    const viaChat = JSON.parse((await callStart(chat)).content[0].text);
+    assert.equal(viaChat.tasks[0].status, 'queued');
+    const replay = JSON.parse((await callStart(chat)).content[0].text);
+    assert.equal(replay.workspace, viaChat.workspace);
+    assert.equal(replay.reused, true);
+    const fromChat = (await launch('fixture-api', apiKey)).job;
+    assert.equal(fromChat.workspace, viaChat.workspace);
+    assert.equal(fromChat.task, 'filter');
+    const chatState = (await manager('/api/state')).swarmTasks.find(task => task.id === viaChat.workspace);
+    assert.equal(chatState.project.thread, chat.thread);
+    assert.equal(chatState.project.origin, 'codex-chat');
   } finally {
     server.closeAllConnections();
     await new Promise(resolve => server.close(resolve));

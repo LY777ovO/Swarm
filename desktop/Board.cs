@@ -60,10 +60,11 @@ namespace SwarmDesktop
         StackPanel Management()
         {
             var list=Palette.Stack();
-            var addDevice=Small(Ui.T("邀请电脑","Invite device"),delegate{Observe(AddDevice);});
-            var joinHost=Small(Ui.T("加入主机","Join host"),delegate{Observe(JoinHost);});
-            var addAccount=Small(Ui.T("＋ 添加账号","＋ Add account"),delegate{Observe(AddAgent);});
+            var addDevice=TitleAction(Ui.T("邀请电脑","Invite device"),"M1.5,2.5 H12.5 V9 H1.5 Z M7,9 V11.5 M4.5,11.5 H9.5",delegate{Observe(AddDevice);});
+            var joinHost=TitleAction(Ui.T("加入主机","Join host"),"M7.5,2 H12.5 V12 H7.5 M1.5,7 H9.5 M6.5,4 L9.5,7 L6.5,10",delegate{Observe(JoinHost);});
+            var addAccount=CreateButton(Ui.T("添加账号","Add account"),delegate{Observe(AddAgent);});
             var restore=Tool("恢复隐藏的聊天和任务","\uE777",delegate{hidden.RemoveWhere(k=>k.StartsWith("chat/")||k.StartsWith("task/"));HideItem("",false);});
+            restore.Visibility=hidden.Any(k=>k.StartsWith("chat/")||k.StartsWith("task/"))?Visibility.Visible:Visibility.Collapsed;
             toolbar.Content=Toolbar(Ui.T("设备与账号","Devices & accounts"),Horizontal(restore,addDevice,joinHost,addAccount));
             if(runtime.HasJoinedHost){
                 var live=runtime.JoinedWorkerRunning;
@@ -158,7 +159,7 @@ namespace SwarmDesktop
             if (Data.Flag(device, "local")) return Ui.T("此电脑","This PC");
             var slots = Agents.Values.Select(Data.Map).Where(slot => Data.Text(slot, "device") == id);
             if (slots.Any(slot => Data.Online(Worker(slot)))) return Ui.T("已连接","Connected");
-            return MachineName(id).Length > 0 ? "离线" : "等待配对";
+            return MachineName(id).Length > 0 ? Ui.T("离线","Offline") : Ui.T("等待配对","Waiting to pair");
         }
 
         FrameworkElement DevicePreview(IDictionary<string, object> item)
@@ -467,15 +468,16 @@ namespace SwarmDesktop
             return button;
         }
 
-        Button Chrome(string text, string hint, RoutedEventHandler action)
+        Button Chrome(string text, string hint, RoutedEventHandler action,bool maximize=false)
         {
             var button = Palette.Button("", action, Brushes.Transparent, Palette.Muted,9);
-            button.Width = 34;
-            button.Height = 30;
+            button.Width = 32;
+            button.Height = TitleControlHeight;
+            button.VerticalAlignment=VerticalAlignment.Center;
             button.Padding = new Thickness(0);
             button.Content = LineIcon(text,Palette.Muted);
             System.Windows.Automation.AutomationProperties.SetName(button,hint);
-            if(hint=="最大化或还原")StateChanged+=delegate{
+            if(maximize)StateChanged+=delegate{
                 button.Content=LineIcon(WindowState==WindowState.Maximized?"M1.5,4 H10 V12.5 H1.5 Z M4,3 V1.5 H12.5 V10 H11":text,Palette.Muted);
             };
             button.BorderThickness = new Thickness(0);
@@ -578,7 +580,7 @@ namespace SwarmDesktop
         }
         void Alert(string text) { Notify(text,true); }
 
-        void Capture()
+        void Capture(string path=null)
         {
             var element = (FrameworkElement)Content;
             element.UpdateLayout();
@@ -586,7 +588,7 @@ namespace SwarmDesktop
             target.Render(element);
             var png = new PngBitmapEncoder();
             png.Frames.Add(BitmapFrame.Create(target));
-            using (var output = File.Create(screenshot)) png.Save(output);
+            using (var output = File.Create(path??screenshot)) png.Save(output);
         }
 
         sealed class Choice

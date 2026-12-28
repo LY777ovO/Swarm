@@ -31,6 +31,10 @@ namespace SwarmDesktop
         readonly DockPanel rail = new DockPanel();
         readonly ContentControl recents = new ContentControl { HorizontalContentAlignment = HorizontalAlignment.Stretch };
         readonly ContentControl toolbar = new ContentControl { HorizontalContentAlignment = HorizontalAlignment.Stretch, VerticalContentAlignment = VerticalAlignment.Center };
+        const double TitleBarHeight = 48;
+        const double TitleControlHeight = 30;
+        Grid titleBar;
+        StackPanel windowControls;
         readonly GridSplitter splitter = new GridSplitter { Width = 5, HorizontalAlignment = HorizontalAlignment.Right, VerticalAlignment = VerticalAlignment.Stretch, Background = Brushes.Transparent, ResizeDirection = GridResizeDirection.Columns, ResizeBehavior = GridResizeBehavior.CurrentAndNext, ShowsPreview = true };
         readonly Dictionary<string, string> drafts = new Dictionary<string, string>();
         readonly Dictionary<string, string> pending = new Dictionary<string, string>();
@@ -84,14 +88,20 @@ namespace SwarmDesktop
             TextOptions.SetTextFormattingMode(this, TextFormattingMode.Ideal);
             TextOptions.SetTextRenderingMode(this, TextRenderingMode.Grayscale);
             TextOptions.SetTextHintingMode(this, TextHintingMode.Animated);
-            WindowChrome.SetWindowChrome(this, new WindowChrome { CaptionHeight = 43, ResizeBorderThickness = new Thickness(6), GlassFrameThickness = new Thickness(0), CornerRadius = new CornerRadius(14) });
+            WindowChrome.SetWindowChrome(this, new WindowChrome { CaptionHeight = TitleBarHeight, ResizeBorderThickness = new Thickness(6), GlassFrameThickness = new Thickness(0), CornerRadius = new CornerRadius(14) });
 
-            var top = Palette.Pair(toolbar, Horizontal(
-                Chrome("M2,7 L12,7", "最小化", delegate { SystemCommands.MinimizeWindow(this); }),
-                Chrome("M2,2 H12 V12 H2 Z", "最大化或还原", delegate { if (WindowState == WindowState.Maximized) SystemCommands.RestoreWindow(this); else SystemCommands.MaximizeWindow(this); }),
-                Chrome("M2,2 L12,12 M2,12 L12,2", Ui.T("关闭","Close"), delegate { Close(); })));
-            top.Height = 50;
-            top.Margin=new Thickness(0,0,9,0);
+            windowControls = Horizontal(
+                Chrome("M2,7 L12,7", Ui.T("最小化","Minimize"), delegate { SystemCommands.MinimizeWindow(this); }),
+                Chrome("M2,2 H12 V12 H2 Z", Ui.T("最大化或还原","Maximize or restore"), delegate { if (WindowState == WindowState.Maximized) SystemCommands.RestoreWindow(this); else SystemCommands.MaximizeWindow(this); },true),
+                Chrome("M2,2 L12,12 M2,12 L12,2", Ui.T("关闭","Close"), delegate { Close(); }));
+            windowControls.VerticalAlignment=VerticalAlignment.Center;
+            var divider=new Border{Width=1,Height=15,Background=Palette.Border,Margin=new Thickness(0,0,6,0),VerticalAlignment=VerticalAlignment.Center};
+            var chrome=Horizontal(divider,windowControls);
+            chrome.VerticalAlignment=VerticalAlignment.Center;
+            chrome.Margin=new Thickness(0,0,9,0);
+            titleBar=Palette.Pair(toolbar,chrome);
+            titleBar.Height=TitleBarHeight;
+            var top=new Border{Child=titleBar,BorderThickness=new Thickness(0,0,0,1),BorderBrush=Palette.Border};
             var main = new DockPanel();
             DockPanel.SetDock(top, Dock.Top);
             main.Children.Add(top);
@@ -133,6 +143,7 @@ namespace SwarmDesktop
             {
 #if SWARM_PREVIEW
                 if(screenshot!=null && preview=="dispatch"){RecordDispatch();return;}
+                if(screenshot!=null && preview=="title-audit"){AuditTitleBars();return;}
                 if(screenshot!=null && preview=="showcase"){RecordAccounts();return;}
                 if(screenshot!=null && preview=="pairing"){RecordPairing();return;}
                 if(screenshot!=null && preview=="crew"){RecordCrew();return;}

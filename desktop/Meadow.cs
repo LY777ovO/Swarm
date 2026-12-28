@@ -202,13 +202,13 @@ namespace SwarmDesktop {
     }
     FrameworkElement AccountTile(string id) {
         var badge=(Border)ProviderBadge(id);
-        badge.Margin=new Thickness(0,0,10,0);badge.Width=badge.Height=30;
+        badge.Margin=new Thickness(0);badge.Width=badge.Height=30;
         badge.CornerRadius=new CornerRadius(10);
         var image=badge.Child as Image;
         if(image!=null)image.Width=image.Height=19;
         bool blocked=AccountLimits(id).Select(Data.Map).Any(l=>Data.Number(l,"used")>=100 &&
             (Data.Number(l,"resetsAt")??Int64.MaxValue)>DateTimeOffset.UtcNow.ToUnixTimeSeconds());
-        var dot=new Ellipse{Width=7,Height=7,Fill=blocked?Palette.Honey:Palette.Mint,Margin=new Thickness(6,0,0,0)};
+        var dot=new Ellipse{Width=6,Height=6,Fill=blocked?Palette.Amber:Palette.Mint,Margin=new Thickness(6,0,0,0),VerticalAlignment=VerticalAlignment.Center};
         var name=AccentText(AccountName(id),14);name.TextWrapping=TextWrapping.NoWrap;name.TextTrimming=TextTrimming.CharacterEllipsis;
         var plan=Data.Text(Identity(id),"plan").Replace('_',' ');
         var subtitle=Providers.Api(Driver(id))?Data.Text(Identity(id),"identity"):ClientName(id)+LoginSource(id);
@@ -216,13 +216,15 @@ namespace SwarmDesktop {
         if(workspaceName.Length>0)subtitle=ShortIdentity(Data.Text(Identity(id),"identity"));
         else if(plan.Length>0 && LoginSource(id).Length==0)subtitle+="  ·  "+System.Globalization.CultureInfo.InvariantCulture.TextInfo.ToTitleCase(plan);
         var line=new DockPanel{VerticalAlignment=VerticalAlignment.Center};
+        var emblem=new Grid{Width=34,Height=34,Margin=new Thickness(0,0,10,0),VerticalAlignment=VerticalAlignment.Center};
         var quota=AccountLimits(id).Select(Data.Map).OrderBy(q=>Data.Number(q,"minutes")??99999).FirstOrDefault();
         if(quota!=null && Data.Number(quota,"used").HasValue){
             var progress=Ring((int)Math.Max(0,100-Data.Number(quota,"used").Value),100,false,34,false);
-            badge.Margin=new Thickness(0);badge.CornerRadius=new CornerRadius(15);badge.Width=badge.Height=28;
-            progress.Children.Add(badge);progress.Margin=new Thickness(0,0,10,0);
-            line.Children.Add(progress);dot.Visibility=Visibility.Collapsed;
-        }else line.Children.Add(badge);
+            badge.CornerRadius=new CornerRadius(15);badge.Width=badge.Height=28;
+            progress.Children.Add(badge);
+            emblem.Children.Add(progress);
+        }else emblem.Children.Add(badge);
+        line.Children.Add(emblem);
         line.Children.Add(Palette.Stack(Palette.Pair(name,dot),OneLine(subtitle,12,Palette.Faint)));
         Border tile=null;
         var pass=Surface(line,delegate{

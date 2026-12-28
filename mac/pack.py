@@ -22,12 +22,12 @@ with TemporaryDirectory() as tmp:
         fat.extend(data)
         print(target,len(data))
 plist=plistlib.dumps(dict(CFBundleExecutable='Swarm',CFBundleName='Swarm',CFBundleIconFile='Swarm.icns',
- CFBundleIdentifier='app.swarm.desktop.preview',CFBundlePackageType='APPL',CFBundleVersion='5',
- CFBundleShortVersionString='0.2.3',LSMinimumSystemVersion='12.0',NSHighResolutionCapable=True,
+ CFBundleIdentifier='app.swarm.desktop.preview',CFBundlePackageType='APPL',CFBundleVersion='6',
+ CFBundleShortVersionString='0.2.4',LSMinimumSystemVersion='12.0',NSHighResolutionCapable=True,
  NSAppTransportSecurity=dict(NSAllowsLocalNetworking=True)))
 logo=(src/'docs/media/logo.png').read_bytes()
 icon=struct.pack('>4sI4sI',b'icns',16+len(logo),b'ic09',8+len(logo))+logo
-files=['cli.mjs','package.json','docs/media/logo.svg','mac/index.html','mac/style.css','mac/server.mjs','mac/app.js']
+files=['cli.mjs','package.json','docs/media/logo.svg','mac/index.html','mac/style.css','mac/server.mjs','mac/app.js','skills/swarm/SKILL.md']
 for folder in ('lib','public','demo'):
     files.extend(f.relative_to(src).as_posix() for f in (src/folder).rglob('*') if f.is_file())
 path=out/'Swarm-macOS-Universal.zip'

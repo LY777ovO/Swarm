@@ -542,6 +542,20 @@ namespace SwarmDesktop
 
         internal bool HasCodex { get { return CodexBinary()!=null; } }
 
+        internal async Task ConnectCodexChat()
+        {
+            var start=NodeStart(Quoted(CliScript())+" connect-codex --codex "+Quoted(RequireCodex()));
+            CaptureNodeOutput(start);
+            using(var process=Process.Start(start)){
+                process.StandardInput.Close();
+                var output=process.StandardOutput.ReadToEndAsync();
+                var error=process.StandardError.ReadToEndAsync();
+                await Task.WhenAll(output,error);
+                process.WaitForExit();
+                if(process.ExitCode!=0)throw new InvalidOperationException(error.Result.Trim());
+            }
+        }
+
         string RequireCodex()
         {
             var executable=CodexBinary();

@@ -411,10 +411,11 @@ namespace SwarmDesktop
                 grid.Children.Add(card);
             }
             if (grid.Children.Count == 0 && !showHiddenTasks) {
-                var launch=CreateButton(Ui.T("新建任务","New task"),async delegate{await PickConversation();});
-                var empty=Palette.Stack(Flight(),OneLine("让 Agent 一起工作",18),OneLine("沿用已有对话，选择账号与并行数量。",13,Palette.Faint),launch);
+                var example=DispatchExample();
+                var empty=Palette.Stack(Flight(),OneLine(Ui.T("把对话变成协作","Start working together"),18),example,
+                    OneLine(Ui.T("复制示例到 Codex，或从这里新建任务。","Try the example in Codex or start a task here."),13,Palette.Faint));
                 foreach(FrameworkElement element in empty.Children){element.HorizontalAlignment=HorizontalAlignment.Center;element.Margin=new Thickness(0,0,0,9);}
-                launch.Margin=new Thickness(0,11,0,0);
+                example.Margin=new Thickness(0,4,0,8);
                 empty.Margin=new Thickness(0,Math.Max(0,(ActualHeight-410)*.38),0,0);body.Children.Add(empty);
             }
             body.Children.Add(grid);

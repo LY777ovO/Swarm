@@ -21,12 +21,56 @@ namespace SwarmDesktop {
         }
         return null;
     }
+    void AuditTitleBars(){
+        PreviewAccounts();
+        foreach(var width in new[]{920,690}){
+            Width=width;
+            ZoomTo(width==920?100:120,false);
+            foreach(var route in new[]{"accounts","swarms","devices","skills","sessions"}){
+                Navigate(route);
+                if(route=="sessions")NewSolo("manager");
+                UpdateLayout();
+                var window=windowControls.Children.OfType<Button>().First();
+                var center=window.TranslatePoint(new Point(0,window.ActualHeight/2),titleBar).Y;
+                var header=(Grid)toolbar.Content;
+                var actions=header.Children[1] as StackPanel;
+                var buttons=actions==null?new[]{header.Children[1] as Button}:actions.Children.OfType<Button>().ToArray();
+                var captionLeft=windowControls.TranslatePoint(new Point(0,0),titleBar).X;
+                var name=System.IO.Path.GetFileNameWithoutExtension(screenshot);
+                var output=System.IO.Path.Combine(System.IO.Path.GetDirectoryName(screenshot),name+"-"+route+"-"+width+".png");
+                Capture(output);
+                foreach(var button in buttons.Where(x=>x!=null&&x.IsVisible)){
+                    var y=button.TranslatePoint(new Point(0,button.ActualHeight/2),titleBar).Y;
+                    var x=button.TranslatePoint(new Point(button.ActualWidth,0),titleBar).X;
+                    if(Math.Abs(y-center)>.6||x>=captionLeft||button.ActualHeight<TitleControlHeight-.6){
+                        var error=route+" title bar is misaligned at "+width+" ("+x+","+y+" / "+captionLeft+","+center+")";
+                        File.WriteAllText(output+".error",error);
+                        throw new Exception(error);
+                    }
+                }
+                if(route=="swarms"&&width==920){
+                    var dispatch=DemoButton(header,Ui.T("Codex 派工","Dispatch from Codex"));
+                    if(dispatch==null)throw new Exception("Codex dispatch entry is missing");
+                    var opened=false;
+                    Dispatcher.BeginInvoke(new Action(delegate{
+                        if(dismiss==null)return;
+                        opened=true;
+                        Capture(System.IO.Path.Combine(System.IO.Path.GetDirectoryName(screenshot),name+"-dispatch-setup.png"));
+                        dismiss();
+                    }),DispatcherPriority.ContextIdle);
+                    dispatch.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+                    if(!opened||dismiss!=null)throw new Exception("Codex dispatch setup did not open and close");
+                }
+            }
+        }
+        Close();
+    }
     // In-memory UI fixture. No accounts, pairings, or transcripts are written to disk.
     void PreviewAccounts(){
         connection.Text=Ui.T("演示模式","Demo mode");
         connection.Foreground=Palette.Honey;
         currentLogin="";remembered.Clear();hidden.Clear();histories.Clear();identities.Clear();displayNames.Clear();
-        state=Data.Map(json.DeserializeObject(@"{""roster"":{""devices"":{""local"":{""enabled"":true},""studio"":{""enabled"":true}},""agents"":{}},""agents"":{}}"));
+        state=Data.Map(json.DeserializeObject(@"{""roster"":{""devices"":{""local"":{""id"":""local"",""local"":true,""enabled"":true},""studio"":{""id"":""studio"",""enabled"":true}},""agents"":{}},""agents"":{}}"));
         displayNames["device/local"]="Studio PC";
         displayNames["device/studio"]="ThinkPad";
         var names=new[]{Ui.T("工作账号","Work"),Ui.T("开发组","Studio CLI"),Ui.T("个人账号","Personal"),Ui.T("研发环境","Sandbox"),Ui.T("审查账号","Review")};

@@ -15,6 +15,8 @@
 
 从一条 Codex 对话开始，挑几个适合的帮手。Codex、Claude Code、Cursor、TRAE、Antigravity、DeepSeek API 和 Ollama 本地模型都可以加入。做到一半想改主意？回原来的对话说一声。
 
+**直接从 Codex 派工。** 连接一次后，在原对话里输入 `$swarm` 加上任务，接着就在同一条对话里查进度或验收。[连接方式](docs/setup.md#从-codex-对话派工)
+
 <details>
 <summary>看看实际协作界面</summary>
 

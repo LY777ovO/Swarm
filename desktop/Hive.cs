@@ -46,21 +46,56 @@ namespace SwarmDesktop {
     }
     bool showHiddenTasks;
     FrameworkElement TaskActions() {
+        var chat=CodexDispatchShortcut();
         var create=CreateButton(Ui.T("新建任务","New task"),async delegate{await PickConversation();});
-        if(Swarms.Length==0){showHiddenTasks=false;return create;}
+        if(Swarms.Length==0){showHiddenTasks=false;return Horizontal(chat,create);}
         var count=Swarms.Count(item=>hidden.Contains("task/"+Data.Text(item,"id")));
-        if(count==0){showHiddenTasks=false;return create;}
+        if(count==0){showHiddenTasks=false;return Horizontal(chat,create);}
         var toggle=Small(showHiddenTasks?"返回列表":"已隐藏  "+count,delegate{showHiddenTasks=!showHiddenTasks;RenderBoard();});
         toggle.Background=Brushes.Transparent;toggle.BorderThickness=new Thickness(0);
         toggle.Margin=new Thickness(0,0,8,0);toggle.Height=30;
-        return Horizontal(toggle,create);
+        return Horizontal(toggle,chat,create);
+    }
+
+    Button CodexDispatchShortcut(){
+        return TitleAction(Ui.T("Codex 派工","Dispatch from Codex"),"M1.5,2.5 H12.5 V10 H7 L3.5,12 V10 H1.5 Z M4,6.2 H10",
+            delegate{Observe(SetUpCodexDispatch);},true);
+    }
+
+    async Task SetUpCodexDispatch(){
+        var command=DispatchExample();
+        command.HorizontalAlignment=HorizontalAlignment.Left;
+        command.Margin=new Thickness(0,4,0,6);
+        if(!Sheet(Ui.T("Codex 派工","Dispatch from Codex"),
+            Ui.T("把 Swarm 连接到本机 Codex。在原对话里输入任务，工蜂接单后会出现在协作面板。","Connect Swarm to Codex. Send a task in your existing chat and follow the workers here."),
+            null,command,Ui.T("连接 Codex","Connect Codex")))return;
+        if(!await PrepareCodex())return;
+        await runtime.ConnectCodexChat();
+        Notify(Ui.T("已连接。重新打开 Codex 的原对话，即可用 $swarm 派工。","Connected. Reopen your Codex chat and dispatch with $swarm."));
+    }
+
+    Button DispatchExample(){
+        var example=Ui.T("$swarm 给订单列表加筛选，接口和测试分开做","$swarm Split order filtering between the API and test agents");
+        var action=Palette.Button("",delegate{
+            if(TryCopyText(example))Notify(Ui.T("已复制派工示例","Dispatch example copied"));
+            else Notify(Ui.T("剪贴板被占用，请稍后复制。","The clipboard is busy. Try again in a moment."),true);
+        },Palette.Inset,Palette.Muted,10);
+        var title=OneLine(example,13,Palette.Body);
+        var copy=LineIcon("M5,1 H12 V10 H5 Z M2,4 V13 H9",Palette.Amber);
+        copy.Margin=new Thickness(12,0,0,0);
+        action.Content=Horizontal(title,copy);
+        action.Height=34;
+        action.Padding=new Thickness(10,0,9,0);
+        action.ToolTip=Ui.T("复制到 Codex 对话","Copy into a Codex chat");
+        AutomationProperties.SetName(action,action.ToolTip.ToString());
+        return action;
     }
     static Button CreateButton(string text,RoutedEventHandler onClick) {
         var action=Palette.Button("",onClick,Palette.Accent,Palette.OnAccent,10);
         var plus=LineIcon("M2.5,7 H11.5 M7,2.5 V11.5",Palette.OnAccent);
         plus.Margin=new Thickness(0,0,5,0);
         action.Content=Horizontal(plus,OneLine(text,13,Palette.OnAccent));
-        action.Height=30;action.BorderThickness=new Thickness(0);
+        action.Height=TitleControlHeight;action.BorderThickness=new Thickness(0);
         action.Padding=new Thickness(11,0,12,0);
         AutomationProperties.SetName(action,text);
         return action;

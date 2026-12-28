@@ -3,12 +3,12 @@ $ErrorActionPreference='Stop'
 $shared=@(
  'README.md','README.en.md','README.zh-CN.md','docs/macos.md','docs/media/logo.png','docs/media/logo.svg','docs/media/accounts-en.gif','docs/media/dispatch-en.gif','package.json','cli.mjs','Connect-Worker.ps1','Connect-Codex.ps1',
  'demo/sample.mjs','demo/verify.mjs','demo/seed/package.json','demo/seed/server.mjs','demo/seed/public/index.html',
- 'public/index.html','public/style.css','public/board.js','skills/swarm-handoff/SKILL.md',
+ 'public/index.html','public/style.css','public/board.js','skills/swarm-handoff/SKILL.md','skills/swarm/SKILL.md',
  'desktop/icons/LICENSE','docs/setup.md','docs/verification.md','docs/media/accounts.gif','docs/media/dispatch.gif'
  'docs/release-notes.md','docs/media/usage-benchmark-en.png','docs/media/usage-benchmark-zh.png','docs/media/pairing.gif','docs/media/pairing-en.gif'
  'docs/media/benchmark-card-en.png','docs/media/benchmark-card-zh.png','docs/media/two-pc-en.gif','docs/media/two-pc-zh.gif','docs/media/two-accounts-en.gif','docs/media/two-accounts-zh.gif'
 )
-$shared+=('api-worker chat clients codex hub manager mcp pairing state util worker workspaces'.Split(' ')|ForEach-Object{"lib/$_.mjs"})
+$shared+=('api-worker chat clients codex hub install-codex manager mcp pairing state util worker workspaces'.Split(' ')|ForEach-Object{"lib/$_.mjs"})
 $src=$shared+@('mac/Swarm.c','mac/app.js','mac/style.css','mac/index.html','mac/server.mjs','mac/pack.py','test/mac.test.mjs','test/identity.test.mjs','Pack.ps1','.gitignore','desktop/Build.cmd','desktop/Swarm.ico','desktop/prepare_font.py','test/MotionPreview.cs')
 $src+=@('docs/media/swarm-launch-30s.mp4','docs/media/swarm-launch-poster.png')
 $src+=('Appearance Board Compose Dashboard Dispatch FolderPicker Glass Hive Meadow Palette Profiles Program Providers Route Runtime Shell Studio Workspace'.Split(' ')|ForEach-Object{"desktop/$_.cs"})

@@ -25,6 +25,9 @@ try {
     console.log(JSON.stringify(await redeemPairingCode(input.code,hostname(),input.driver,input.loginKey)));
   } else if (command === 'mcp') {
     serveMcp(url);
+  } else if (command === 'connect-codex') {
+    const { installCodexBridge } = await import('./lib/install-codex.mjs');
+    console.log(JSON.stringify(installCodexBridge({ binary: opts.codex, profile: opts['codex-home'] })));
   } else if (command === 'restore-team') {
     const profile=resolve(opts['codex-home']);
     const expected=opts.expected,target=opts.target;
@@ -54,12 +57,13 @@ try {
     writeFileSync(join(opts.output, 'worker.key'), paired.key, { mode: 0o600 });
     console.log(`Pairing credentials written to ${opts.output}`);
   } else {
-    const path = { attach: '/api/attach', dispatch: '/api/dispatch', revise: '/api/revise', integrate: '/api/integrate', status: '/api/state', account: '/api/account', 'swarm-create': '/api/swarm-create', 'swarm-plan': '/api/swarm-plan', 'swarm-dependencies': '/api/swarm-dependencies' }[command];
+    const path = { attach: '/api/attach', dispatch: '/api/dispatch', revise: '/api/revise', integrate: '/api/integrate', status: '/api/state', account: '/api/account', 'swarm-create': '/api/swarm-create', 'swarm-start': '/api/swarm-start', 'swarm-plan': '/api/swarm-plan', 'swarm-dependencies': '/api/swarm-dependencies' }[command];
     check(path, 'Commands: hub, board, mcp, worker, pair, attach, dispatch, revise, integrate, status, account');
     let input;
     if (command === 'attach') input = { thread: opts.thread || process.env.CODEX_THREAD_ID, account: opts.account || 'A · 原对话', requirement: opts.requirement };
     if (command === 'dispatch') input = { workspace: opts.workspace, task: opts.task, worker: opts.worker };
-    if (['revise', 'account', 'swarm-create', 'swarm-plan', 'swarm-dependencies'].includes(command)) input = { ...JSON.parse(readFileSync(opts.file, 'utf8')), ...(opts.workspace ? { workspace: opts.workspace } : {}) };
+    if (['revise', 'account', 'swarm-create', 'swarm-start', 'swarm-plan', 'swarm-dependencies'].includes(command)) input = { ...JSON.parse(readFileSync(opts.file, 'utf8')), ...(opts.workspace ? { workspace: opts.workspace } : {}) };
+    if (command === 'swarm-start') input.thread ||= process.env.CODEX_THREAD_ID;
     if (command === 'integrate') input = { workspace: opts.workspace };
     console.log(JSON.stringify(await request(url, credentials().admin, path, input), null, 2));
   }

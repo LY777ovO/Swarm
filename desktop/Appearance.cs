@@ -282,7 +282,7 @@ namespace SwarmDesktop
             var name = MachineName(id);
             if (name.Length > 0) return name;
             var assigned = Data.Text(Data.Map(Data.Get(Devices, id)), "label");
-            return assigned == "第二台电脑" || assigned.Length == 0 ? "远程电脑" : assigned;
+            return assigned == "第二台电脑" || assigned.Length == 0 ? Ui.T("远程电脑","Remote PC") : assigned;
         }
 
         void Rename(string kind, string id, string title, string source)
