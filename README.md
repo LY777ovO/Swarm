@@ -1,7 +1,7 @@
 <p align="center"><img src="https://github.com/user-attachments/assets/5efa2b24-2e43-4e52-977f-33b55f678a0f" width="76" alt="Swarm"></p>
 <h1 align="center">Swarm</h1>
 <p align="center">Multiple Codex accounts, one window, one project.</p>
-<p align="center"><a href="https://github.com/LY777ovO/Swarm/releases">Download</a> · <a href="docs/media/swarm-launch-30s.mp4">Watch the demo</a> · <a href="README.zh-CN.md">简体中文</a></p>
+<p align="center"><a href="https://github.com/LY777ovO/Swarm/releases/latest">Download</a> · <a href="docs/media/swarm-launch-30s.mp4">Watch the demo</a> · <a href="README.zh-CN.md">简体中文</a></p>
 
 ## Hit the limit and switch accounts again?
 

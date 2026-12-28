@@ -1,4 +1,4 @@
-# Swarm 0.2.0 Preview
+# Swarm 0.2.0
 
 Tired of switching Codex accounts every time one hits its limit? Add them to Swarm and work on the same project in parallel, each with its own quota. Got a second PC? Connect with a code and put it to work on the project too.
 

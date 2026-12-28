@@ -1,7 +1,7 @@
 <p align="center"><img src="https://github.com/user-attachments/assets/5efa2b24-2e43-4e52-977f-33b55f678a0f" width="76" alt="Swarm"></p>
 <h1 align="center">Swarm</h1>
 <p align="center">多个 Codex 账号，一个窗口，一起开工。</p>
-<p align="center"><a href="https://github.com/LY777ovO/Swarm/releases">下载安装</a> · <a href="docs/media/swarm-launch-30s.mp4">30 秒演示</a> · <a href="README.md">English</a></p>
+<p align="center"><a href="https://github.com/LY777ovO/Swarm/releases/latest">下载安装</a> · <a href="docs/media/swarm-launch-30s.mp4">30 秒演示</a> · <a href="README.md">English</a></p>
 
 ## 额度一用完，又得切账号？
 
