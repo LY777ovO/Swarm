@@ -5,9 +5,17 @@
 
 ## Stop switching Codex accounts
 
-Use your accounts at the same time, each with its own quota. One can update the API while another writes tests. Check progress and usage from the same window.
+Use your accounts at the same time, each with its own quota. One can update the API while another writes tests.
 
 <p align="center"><img width="540" src="https://cdn.jsdelivr.net/gh/SwarmOvo/MergeBees@v0.2.7/docs/media/two-accounts-en.gif" alt="Codex accounts A and B working in parallel on one PC"></p>
+
+## Which account has quota left?
+
+On Windows, open **Accounts** and hover over a Codex account to see how much quota remains and when each limit resets. In this example, Lab has 62% left for the 5-hour window and 77% for the 7-day window. When an account hits its limit, it stops taking new tasks.
+
+<p align="center"><img width="720" src="https://cdn.jsdelivr.net/gh/SwarmOvo/MergeBees@c3f0c9e4788138a44171749b1a2ae11c22de4893/docs/media/quota-en.png" alt="Example accounts including Codex Studio and Lab, Claude Code, Cursor and DeepSeek API, with Lab’s remaining quota and reset times expanded"></p>
+
+Codex supplies the quota data. Claude Code, Cursor, TRAE and Antigravity show connection status. APIs and local models show model details. MergeBees doesn’t display quotas or balances for these other services.
 
 ## Bring in other computers
 
