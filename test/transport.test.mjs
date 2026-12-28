@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { once } from 'node:events';
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { execFileSync } from 'node:child_process';
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
@@ -34,7 +35,6 @@ test('HTTP pairing, scoped Git transfer, revision fencing and merged HTTP accept
     git(folder, 'update-ref', name, head);
     const bundle = join(scratch, `${job.id}.out`);
     git(folder, 'bundle', 'create', bundle, name);
-    const { readFileSync } = await import('node:fs');
     return request(url, key, '/worker/finish', { worker, attempt: job.id, head, bundle: readFileSync(bundle, 'base64') });
   }
   const claim = async (worker, key) => (await request(url, key, '/worker/claim', { worker, account: worker, kind: 'test', machine: 'fixture', platform: 'fixture' })).job;
@@ -122,6 +122,73 @@ createServer(async (req,res)=>{
     assert.equal((await manager('/api/dispatch',{...assign,addToTeam:true})).target,'local-b');
     await assert.rejects(manager('/api/dispatch',assign),/已分配/);
     assert.equal((await request(url,keys.local,'/worker/claim',{worker:'local-b',machine:'fixture',kind:'test',workspaceProtocol:2})).job.workspace,transfer.id);
+
+    const apiKey = (await manager('/api/pair', { worker: 'fixture-api' })).key;
+    const testKey = (await manager('/api/pair', { worker: 'fixture-tests' })).key;
+    const launch = (worker, key, wait = false) => request(url, key, '/worker/claim', {
+      worker, kind: 'test', machine: worker, workspaceProtocol: 2, wait,
+    });
+    const handoff = await manager('/api/swarm-create', {
+      thread: '00000000-0000-4000-8000-000000000004', title: 'Interface handoff',
+      requirement: 'Keep interface tests in sync', manager: 'manager', cwd: join(scratch, 'hub', 'repository'),
+    });
+    const workspace = handoff.id;
+    await manager('/api/swarm-plan', { workspace, tasks: [
+      { id: 'tests', title: 'Contract tests', brief: 'Verify the returned field', scope: ['contract-test.mjs'], worker: 'fixture-tests', dependsOn: ['api'] },
+      { id: 'api', title: 'Interface', brief: 'Return userId', scope: ['contract.json'], worker: 'fixture-api' },
+    ] });
+    assert.equal((await launch('fixture-tests', testKey)).job, null);
+    await assert.rejects(manager('/api/swarm-dependencies', { workspace, task: 'api', dependsOn: ['tests'] }), /循环/);
+    await assert.rejects(manager('/api/swarm-dependencies', { workspace, task: 'tests', dependsOn: ['unknown'] }), /同一协作项目/);
+    assert.equal((await manager('/api/swarm-dependencies', { workspace, task: 'tests', dependsOn: ['api'] })).revision, 1);
+    const apiV1 = (await launch('fixture-api', apiKey)).job;
+    const apiFolder = await pull('fixture-api', apiKey, apiV1);
+    const field = 'contract.json';
+    const checks = 'contract-test.mjs';
+    const writeContract = name => writeFileSync(join(apiFolder, field), JSON.stringify({ field: name }));
+    writeContract('userId');
+    const waiting = launch('fixture-tests', testKey, true);
+    await deliver('fixture-api', apiKey, apiV1, apiFolder);
+    const apiHead1 = git(apiFolder, 'rev-parse', 'HEAD');
+    const testV1 = (await waiting).job;
+    assert.equal(testV1.start, apiHead1);
+    assert.equal(testV1.dependencies[0].commit, apiHead1);
+    const testFolder = await pull('fixture-tests', testKey, testV1);
+    const writeCheck = name => writeFileSync(join(testFolder, checks),
+      `import assert from 'node:assert/strict';\nimport {readFileSync} from 'node:fs';\nassert.equal(JSON.parse(readFileSync('contract.json','utf8')).field, '${name}');\n`);
+    const runCheck = () => execFileSync(process.execPath, [checks], { cwd: testFolder, stdio: 'pipe' });
+    writeCheck('userId');
+    runCheck();
+    await deliver('fixture-tests', testKey, testV1, testFolder);
+    const oldTestHead = git(testFolder, 'rev-parse', 'HEAD');
+
+    await manager('/api/revise', { workspace, change: 'Rename userId to accountId', updates: [{ id: 'api', brief: 'Return accountId' }] });
+    const stateAfterChange = (await manager('/api/state')).swarmTasks.find(task => task.id === workspace);
+    assert.equal(stateAfterChange.tasks.tests.brief, 'Verify the returned field');
+    assert.equal(stateAfterChange.tasks.tests.revision, 2);
+    assert.equal(stateAfterChange.tasks.tests.checkpoint, oldTestHead);
+    assert.equal((await launch('fixture-tests', testKey)).job, null);
+    const apiV2 = (await launch('fixture-api', apiKey)).job;
+    await pull('fixture-api', apiKey, apiV2);
+    writeContract('accountId');
+    await deliver('fixture-api', apiKey, apiV2, apiFolder);
+    const apiHead2 = git(apiFolder, 'rev-parse', 'HEAD');
+    const testV2 = (await launch('fixture-tests', testKey)).job;
+    assert.equal(testV2.task, testV1.task);
+    assert.equal(testV2.workspace, testV1.workspace);
+    assert.equal(testV2.dependencies[0].commit, apiHead2);
+    assert.deepEqual(testV2.dependencies[0].files, [field]);
+    assert.match(testV2.brief, new RegExp(apiHead2));
+    await pull('fixture-tests', testKey, testV2);
+    git(testFolder, 'merge-base', '--is-ancestor', apiHead2, testV2.start);
+    git(testFolder, 'merge-base', '--is-ancestor', oldTestHead, testV2.start);
+    assert.throws(runCheck, error => error.stderr.toString().includes('accountId'));
+    writeCheck('accountId');
+    runCheck();
+    await deliver('fixture-tests', testKey, testV2, testFolder);
+    const combined = await manager('/api/integrate', { workspace });
+    assert.equal(combined.review, true, combined.log);
+    execFileSync(process.execPath, [checks], { cwd: combined.path, stdio: 'pipe' });
   } finally {
     server.closeAllConnections();
     await new Promise(resolve => server.close(resolve));

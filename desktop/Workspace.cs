@@ -602,7 +602,7 @@ namespace SwarmDesktop
                     if(expected.Length>0 && LoginKey(Identity(current.Account))!=expected)throw new InvalidOperationException(Ui.T("请先切回此任务绑定的工作区","Return to the original workspace to continue"));
                 }
                 if(conversation!=key||!chats.ContainsKey(key)||DraftId(key)!=savedKey)return;
-                var message = current.IsManager ? "关于 Swarm 任务 " + key.Substring("manager/".Length) + "，请跟进以下消息。如需改需求，对受影响的工作调用 swarm_revise。\n" + text : text;
+                var message = current.IsManager ? "关于 Swarm 任务 " + key.Substring("manager/".Length) + "，请跟进以下消息。如需改需求，对受影响的工作调用 swarm_revise。已声明依赖的下游会自动续跑，给已有任务补依赖可调用 swarm_dependencies。\n" + text : text;
                 if (current.Thread.Length == 0 || Settings(key).Custom)
                 {
                     await DirectTurn(key,message);

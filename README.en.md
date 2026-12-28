@@ -33,7 +33,7 @@ On Windows, extract the full folder and open `Swarm.exe`. Swarm can set up missi
 
 **Team up with another PC.** Put both Windows PCs on the same LAN or private network. Choose **Invite device** on the host and **Join host** on the second PC. Once you enter the code, pick an account from each PC when you start a task. [Connection guide](docs/setup.md)
 
-**How handoffs work.** The lead assigns each worker a brief and a file scope. Swarm tracks requirement revisions, task progress and Git commits. A worker can resume its own session on retry. Progress and acceptance results return to the host.
+**Keep tests in sync with the API.** Declare the interface task as a dependency of the test task once. Swarm waits for the new commit, then delivers its code and changed file list while preserving the test worker's checkpoint and session. [Handoff guide](docs/setup.md#接口更新后让测试接着做)
 
 ## Single-device benchmark
 

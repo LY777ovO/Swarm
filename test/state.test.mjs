@@ -47,6 +47,31 @@ test('invalid request rolls back the task version and requirement', () => {
   } finally { db.close(); }
 });
 
+test('an upstream revision fences old downstream runs and invalidates only declared dependants', () => {
+  const db = openState(':memory:');
+  try {
+    db.mutate(state => attach(state, { thread: 'existing-thread', account: 'A', requirement: 'Initial', base: 'base', tasks: [
+      { id: 'api', brief: 'API' }, { id: 'tests', brief: 'Tests', dependsOn: ['api'] },
+      { id: 'review', brief: 'Review', dependsOn: ['tests'] }, { id: 'docs', brief: 'Independent docs' },
+    ] }));
+    db.mutate(state => {
+      for (const id of Object.keys(state.tasks)) queue(state, id, id);
+      claim(state, 'api', () => true, 'api-v1');
+      settle(state, state.runs['api-v1'], { head: 'api-head' });
+    });
+    const prepare = () => ({ start: 'api-head', dependencies: [], summary: 'API handoff' });
+    db.mutate(state => claim(state, 'tests', () => true, 'tests-v1', undefined, prepare));
+    db.mutate(state => revise(state, { change: 'Rename field', updates: [{ id: 'api', brief: 'New field' }] }));
+    const snapshot = db.read();
+    assert.deepEqual(Object.values(snapshot.tasks).map(task => task.revision), [2, 2, 2, 1]);
+    assert.equal(db.mutate(state => settle(state, state.runs['tests-v1'], { head: 'old-tests' })).status, 'superseded');
+    assert.equal(db.read().tasks.tests.checkpoint, 'old-tests');
+    assert.equal(db.mutate(state => claim(state, 'tests', () => true, 'tests-v2', undefined, prepare)).job, null);
+    assert.equal(db.mutate(state => claim(state, 'review', () => true, 'review-v2', undefined, prepare)).job, null);
+    assert.equal(db.mutate(state => claim(state, 'docs', () => true, 'docs-v1')).job.revision, 1);
+  } finally { db.close(); }
+});
+
 test('device and agent controls retain jobs when pausing and protect pairing keys', () => {
   const db = openState(':memory:');
   try {

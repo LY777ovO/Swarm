@@ -487,8 +487,16 @@ namespace SwarmDesktop
                 if(model.Length>0)value.Children.Add(Palette.Text(model+(Data.Text(run,"effort").Length>0?" · "+Data.Text(run,"effort"):""),12,Palette.Muted));
                 value.Children.Add(Palette.Text(title,13,Palette.Body));
                 if(full && description.Length>0)value.Children.Add(Palette.Text(description,12,Palette.Muted));
+                if(Data.Number(run,"revision")==Data.Number(item,"revision")){
+                    foreach(var upstream in Data.List(run,"dependencies").Select(Data.Map)){
+                        var commit=Data.Text(upstream,"commit");
+                        if(commit.Length>=8)value.Children.Add(OneLine(Ui.T("已接收 ","Received ")+Data.Text(upstream,"title",Data.Text(upstream,"task"))+" · "+commit.Substring(0,8),12,Palette.Muted));
+                    }
+                }
                 var action=Data.Text(run,"activity");
-                if(!stale)value.Children.Add(Palette.Text(action.Length>0 && (status=="running"||status=="failed")?Human(action):ChildStatus(group,item),12,StateColor(status)));
+                var currentActivity=action.Length>0 && Data.Number(run,"revision")==Data.Number(item,"revision") &&
+                    (status=="running"||status=="failed") && Data.Text(item,"handoffError").Length==0;
+                if(!stale||Data.List(item,"dependsOn").Length>0)value.Children.Add(Palette.Text(currentActivity?Human(action):ChildStatus(group,item),12,StateColor(status)));
                 return value;
             };
             row.Click+=delegate{InspectAssignment(title,delegate{return details(true);});};
@@ -533,14 +541,24 @@ namespace SwarmDesktop
 
         string ChildStatus(IDictionary<string, object> group, IDictionary<string, object> child)
         {
-            if (Data.Text(child, "status") == "running"||Data.Text(child, "status")=="failed")
+            var status=Data.Text(child,"status");
+            var error=Data.Text(child,"handoffError");
+            if(error.Length>0)return error;
+            if(status=="planned"||status=="queued"){
+                var tasks=Data.Map(Data.Get(group,"tasks"));
+                var waiting=Data.List(child,"dependsOn").Select(id=>Data.Map(Data.Get(tasks,Convert.ToString(id))))
+                    .Where(task=>Data.Text(task,"status")!="done"||Data.Text(task,"head").Length==0)
+                    .Select(task=>Data.Text(task,"title",Data.Text(task,"id"))).ToArray();
+                if(waiting.Length>0)return Ui.T("等待交付 · ","Waiting for · ")+string.Join(" / ",waiting);
+            }
+            if (status == "running")
             {
                 var history = Data.List(child, "history");
                 if (history.Length > 0)
                 {
                     var run = Data.Map(Data.Get(Data.Map(Data.Get(group, "runs")), Convert.ToString(history.Last())));
                     var active=Data.Text(run,"activity");
-                    if(active.Length>0&&Data.Text(child,"status")=="running")return Human(active);
+                    if(active.Length>0)return Human(active);
                 }
             }
             return TaskStatus(child);
@@ -624,7 +642,7 @@ namespace SwarmDesktop
                 var crew=string.Join("、",pool.Keys.Select(key=>key+" ("+Driver(key=="local-main"?"manager":key)+")"));
                 var instruction = "请负责 Swarm 协作任务 " + created + "，项目 " + path.Text.Trim() + "，目标：" + intent.Text.Trim() +
                     "\n根据已有对话和仓库，拆分修改范围互不冲突的工作，最多同时使用 " + pool.Values.Sum() + " 个 Agent。请实际调用 swarm_plan 或运行 " +
-                    command + "。tasks 每项提供 id、title、brief 和 scope（相对路径数组，目录以 / 结尾）。执行端为 "+crew+"。可为合适的执行端指定 worker，省略则由 Swarm 按负载派发。按工作量决定任务数。Codex 的 effort 可选 low、medium、high，重复测试用 low，复杂实现视需要提高。跟进状态，全部交付后调用 swarm_integrate 并检查结果。没有 MCP 时用同一 cli.mjs 的 status 查进度，integrate --workspace "+created+" 合并。仅操作上述任务。" + skills;
+                    command + "。tasks 每项提供 id、title、brief 和 scope（相对路径数组，目录以 / 结尾）。需要使用另一任务产出的代码时，用 dependsOn 填它的任务 ID，例如测试依赖接口。保留独立工作并行。执行端为 "+crew+"。可为合适的执行端指定 worker，省略则由 Swarm 按负载派发。按工作量决定任务数。Codex 的 effort 可选 low、medium、high，重复测试用 low，复杂实现视需要提高。跟进状态，全部交付后调用 swarm_integrate 并检查结果。没有 MCP 时用同一 cli.mjs 的 status 查进度，integrate --workspace "+created+" 合并。仅操作上述任务。" + skills;
                 await runtime.Manager(reference.Thread, instruction, AccountProfile(reference.Account));
                 await runtime.Admin("/api/swarm-brief", new { workspace = created });
             }
