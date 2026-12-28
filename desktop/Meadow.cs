@@ -14,10 +14,10 @@ namespace SwarmDesktop {
     static FrameworkElement Steps(string title,string detail,bool second){
         var track=Horizontal();
         for(int i=0;i<2;i++)track.Children.Add(new Border{Background=i==0||second?Palette.Mint:Palette.Border,Width=26,Height=5,CornerRadius=new CornerRadius(3),Margin=new Thickness(4,0,0,0)});
-        var header=Palette.Pair(AccentText(title,20),track);
-        var line=OneLine(detail,14,Palette.Muted);
+        var header=Palette.Pair(AccentText(title,17),track);
+        var line=OneLine(detail,12,Palette.Muted);
         line.Margin=new Thickness(0,2,0,0);line.ToolTip=detail;
-        var top=new DockPanel{Margin=new Thickness(0,0,0,18)};
+        var top=new DockPanel{Margin=new Thickness(0,0,0,11)};
         top.Children.Add(Palette.Stack(header,line));
         return top;
     }
@@ -54,7 +54,7 @@ namespace SwarmDesktop {
         }else field.ToolTip=tip;
         return row;
     }
-    StackPanel OrderForm(TextBox intent,TextBox name,TextBox path,Dictionary<string,int> counts,TaskDraft draft) {
+    StackPanel OrderForm(TextBox intent,TextBox name,TextBox path,Dictionary<string,int> counts,TaskDraft draft,string leadId) {
         var goal=RoundedInput(intent,Ui.T("这次想完成什么？","What would you like to build?"));
         intent.FontSize=13;intent.Padding=new Thickness(10,8,10,8);
         var prompt=OneLine(Ui.T("这次想完成什么？","What would you like to build?"),13,Palette.Faint);
@@ -75,10 +75,13 @@ namespace SwarmDesktop {
             Palette.Inset,Brushes.Transparent,14,0);
         meta.Margin=new Thickness(0,9,0,12);
         var total=OneLine("",11,Palette.Muted);
-        var header=Palette.Pair(AccentText(Ui.T("谁来一起做","Who’s helping?"),13),total);
+        var header=Palette.Pair(AccentText(Ui.T("协作成员","Workers"),13),total);
         header.Margin=new Thickness(0,0,0,5);
-        var pool=ResourcePicker(counts,delegate{total.Text=Ui.T("自动分工 · 每账号同时最多 4 个","Auto-assign · Up to 4 at once per account");},draft);
-        var scroller=Scroll(pool);scroller.MaxHeight=160;
+        var pool=ResourcePicker(counts,delegate{
+            int n=counts.Values.Sum();
+            total.Text=n==0?Ui.T("选择账号或模型","Select workers"):Ui.T("按需分配  ·  最多并行 "+n+" 个 Agent","Auto-assign  ·  Up to "+n+" agents");
+        },draft,leadId);
+        var scroller=Scroll(pool);scroller.MaxHeight=144;
         return Palette.Stack(goal,meta,header,scroller);
     }
     static void Slots(StackPanel team,int count){

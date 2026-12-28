@@ -22,7 +22,7 @@ with TemporaryDirectory() as tmp:
         fat.extend(data)
         print(target,len(data))
 plist=plistlib.dumps(dict(CFBundleExecutable='MergeBees',CFBundleName='MergeBees',CFBundleDisplayName='MergeBees',CFBundleIconFile='Swarm.icns',
- CFBundleIdentifier='app.swarm.desktop.preview',CFBundlePackageType='APPL',CFBundleVersion='8',
+ CFBundleIdentifier='app.swarm.desktop.preview',CFBundlePackageType='APPL',CFBundleVersion='9',
  CFBundleShortVersionString=json.loads((src/'package.json').read_text())['version'],LSMinimumSystemVersion='12.0',NSHighResolutionCapable=True,
  NSAppTransportSecurity=dict(NSAllowsLocalNetworking=True)))
 logo=(src/'docs/media/logo.png').read_bytes()

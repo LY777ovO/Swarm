@@ -26,18 +26,23 @@ async function openChat(id,session,created){
  make(form,'small',session.cwd);
  const goal=make(form,'textarea');goal.placeholder=t('这次想完成什么？','What would you like to build?');
  const crew=make(form,'fieldset',null,'crew');
- make(crew,'legend',t('谁来一起做','Who’s helping?'));
- make(crew,'small',t('自动分工 · 每账号同时最多 4 个','Auto-assign · Up to 4 at once per account'));
+ make(crew,'legend',t('协作成员','Workers'));
+ make(crew,'small',t('按任务量自动分工，可调整各成员的并行上限。','Set each worker’s concurrency limit. Work is assigned automatically.'));
  const slots={};
  for(const a of accounts){
-   const row=make(crew,'label',null,'worker');
-   const n=make(row,'input');n.type='checkbox';n.checked=a.id===id;slots[a.id]=n;
+   const row=make(crew,'div',null,'worker');
+   const n=make(row,'input');n.type='checkbox';n.checked=a.id===id;n.setAttribute('aria-label',a.name);
    make(row,'span',a.name);
    make(row,'small',a.kind);
+   const cap=make(row,'select');cap.setAttribute('aria-label',a.name+t(' 并行数量',' concurrency'));
+   for(let k=1;k<=8;k++)make(cap,'option',k+t(' 个 Agent',k===1?' agent':' agents')).value=k;
+   cap.value='4';cap.disabled=!n.checked;n.onchange=()=>{cap.disabled=!n.checked};
+   row.onclick=e=>{if(!e.target.closest('input,select'))n.click()};
+   slots[a.id]={n,cap};
  }
  make(form,'small',t('勾选模型 API 后，MergeBees 会把任务和分给它的文件发过去。','If you pick a model API, MergeBees sends it the task and its assigned files.'));
  button(form,t('开始协作','Start task'),async()=>{
-  const pool=Object.fromEntries(Object.entries(slots).filter(([,n])=>n.checked).map(([k])=>[k,4]));
+  const pool=Object.fromEntries(Object.entries(slots).filter(([,s])=>s.n.checked).map(([k,s])=>[k,Number(s.cap.value)]));
   await call('start',{id,thread:session.id,text:goal.value,pool});await show('tasks');
  },'primary');
 }

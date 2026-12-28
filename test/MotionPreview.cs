@@ -30,12 +30,58 @@ namespace SwarmDesktop {
         }
         return null;
     }
+    async void AuditTeamSetup(){
+        PreviewAccounts();Navigate("swarms");
+        Width=920;Height=600;ZoomTo(100,false);
+        var dest=System.IO.Path.ChangeExtension(screenshot,null);
+        var title=Ui.T("工作账号","Work");
+        foreach(var driver in new[]{"deepseek","compatible"}){
+            var id="demo-"+driver;
+            Agents[id]=new Dictionary<string,object>{{"id",id},{"device","local"},{"profile",id},{"driver",driver},{"enabled",true}};
+            identities[id]=new Dictionary<string,object>{{"authenticated",true},{"localModel",driver=="compatible"}};
+            displayNames["account/"+id]=driver=="compatible"?"Ollama":"DeepSeek";
+        }
+        histories["manager"]=Enumerable.Range(0,7).Select(i=>(object)new Dictionary<string,object>{{"title",new[]{"订单筛选与分页","合并搜索结果","更新接口文档","改进登录流程","检查页面布局","补充测试","导出记录"}[i]},{"cwd",@"C:\Projects\Storefront"},{"id","chat"+i}}).ToArray();
+        var tick=0;
+        var timer=new DispatcherTimer{Interval=TimeSpan.FromMilliseconds(385)};
+        Action<string> click=key=>{
+            var b=DemoButton(stage,key);
+            if(b==null||!b.IsEnabled)throw new Exception("Missing "+key);
+            b.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+        };
+        var limit=Ui.T("并行数量 ","Agent limit ")+title;
+        timer.Tick+=delegate{
+            try{
+                tick++;
+                if(tick==1){Capture(dest+"-history.png");click(Ui.T("新建会话","New chat"));}
+                if(tick==2){
+                    click(Ui.T("选择执行端 ","Select worker ")+Ui.T("开发组","Studio CLI"));
+                    click(limit);
+                    var b=DemoButton(stage,limit);
+                    if(b.ContextMenu.Items.Count!=8)throw new Exception("Expected 8 choices");
+                    ((MenuItem)b.ContextMenu.Items[1]).RaiseEvent(new RoutedEventArgs(MenuItem.ClickEvent));
+                    b.ContextMenu.IsOpen=false;
+                    if(!b.Content.ToString().StartsWith("2 "))throw new Exception("Agent limit failed");
+                    click(Ui.T("选择执行端 ","Select worker ")+title);
+                    click(Ui.T("选择执行端 ","Select worker ")+title);
+                    if(!b.Content.ToString().StartsWith("2 "))throw new Exception("Limit reset");
+                }
+                if(tick==3){Capture(dest+"-crew.png");timer.Stop();dismiss();}
+            }catch(Exception ex){File.WriteAllText(dest+".error",ex.ToString());timer.Stop();if(dismiss!=null)dismiss();}
+        };
+        timer.Start();await PickConversation();timer.Stop();Close();
+    }
     void AuditTitleBars(){
         PreviewAccounts();
+        state["swarmTasks"]=new object[]{new Dictionary<string,object>{
+            {"id","header-demo"},{"project",new Dictionary<string,object>{{"title","Hidden demo task"}}}
+        }};
+        hidden.Add("task/header-demo");
         foreach(var width in new[]{920,690}){
             Width=width;
             ZoomTo(width==920?100:120,false);
             foreach(var route in new[]{"accounts","swarms","devices","skills","sessions"}){
+                if(route=="skills")skillSource=sources.Length-1;
                 Navigate(route);
                 if(route=="sessions")NewSolo("manager");
                 UpdateLayout();
@@ -57,6 +103,21 @@ namespace SwarmDesktop {
                         throw new Exception(error);
                     }
                 }
+                if(route=="swarms"){
+                    if(buttons.Length!=3 || buttons.Any(button=>!button.IsVisible))
+                        throw new Exception("Hidden tasks, Codex dispatch and New task must share the toolbar");
+                    var canvas=(FrameworkElement)Content;
+                    Func<FrameworkElement,Rect> bounds=element=>element.TransformToVisual(canvas)
+                        .TransformBounds(new Rect(new Size(element.ActualWidth,element.ActualHeight)));
+                    File.WriteAllText(output+".json",json.Serialize(buttons.Select(button=>{
+                        var line=button.Content as StackPanel;
+                        return new{
+                            name=AutomationProperties.GetName(button),button=bounds(button),
+                            text=bounds(line==null?(FrameworkElement)button.Content:(FrameworkElement)line.Children[1]),
+                            icon=line==null?(Rect?)null:bounds((FrameworkElement)line.Children[0])
+                        };
+                    }).ToArray()));
+                }
                 if(route=="swarms"&&width==920){
                     var dispatch=DemoButton(header,Ui.T("Codex 派工","Dispatch from Codex"));
                     if(dispatch==null)throw new Exception("Codex dispatch entry is missing");
@@ -66,15 +127,18 @@ namespace SwarmDesktop {
                         guide.Stop();
                         if(dismiss==null)return;
                         var field=DemoEditor(stage,Ui.T("派工提示词",PromptExampleField));
-                        var locals=DemoButton(stage,Ui.T("两个 Codex 账号","Two Codex accounts"));
-                        var pcs=DemoButton(stage,Ui.T("两台电脑","Two computers"));
+                        var locals=DemoButton(stage,Ui.T("本机多账号","Local accounts"));
+                        var pcs=DemoButton(stage,Ui.T("多台电脑","Computers"));
                         if(field==null||field.IsReadOnly||locals==null||pcs==null)throw new Exception("Prompt guide cannot be edited");
                         field.Text="$swarm Keep this edit";
                         pcs.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
-                        if(!field.Text.Contains(Ui.T("另一台已连接","one connected PC")))throw new Exception("Two-PC prompt missing");
+                        if(!field.Text.Contains(Ui.T("已连接的电脑","connected computers")))throw new Exception("Two-PC prompt missing");
                         locals.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
                         if(field.Text!="$swarm Keep this edit")throw new Exception("Switching templates lost edited text");
                         pcs.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+                        var models=DemoButton(stage,Ui.T("多模型","Models"));
+                        models.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+                        if(!field.Text.Contains("DeepSeek API"))throw new Exception("No mixed-provider template");
                         opened=true;
                         Capture(System.IO.Path.Combine(System.IO.Path.GetDirectoryName(screenshot),name+"-dispatch-setup.png"));
                         dismiss();
@@ -342,7 +406,7 @@ namespace SwarmDesktop {
         var reference=new ChatLink{Account="manager",Thread="demo",Cwd=@"C:\Projects\Storefront",Title="Add order filters"};
         RecordPreview(delegate(int i,Action<string> click){
             if(i==7)Dispatcher.BeginInvoke(new Action(async delegate{await CreateSwarm(reference);}));
-            if(i==20)click(Ui.T("选择执行端 ","Select worker ")+"Studio CLI");
+            if(i==20)click(Ui.T("选择执行端 ","Select worker ")+Ui.T("开发组","Studio CLI"));
             if(i==28||i==38||i==67){
                 var prefix=Ui.T("选择执行端 ","Select worker ")+(i==38?"DeepSeek":"Ollama");
                 var item=DemoButton(Content as DependencyObject,prefix);

@@ -76,14 +76,15 @@ namespace SwarmDesktop {
     async Task PublishChatRoster(){
         if(DateTime.UtcNow<nextChatRoster||identities.Count==0)return;
         nextChatRoster=DateTime.UtcNow.AddSeconds(12);
-        var localAccounts=ConnectedAccounts().Where(id=>!IsRemote(id)&&!External(id)&&Driver(id)=="codex")
+        var localAccounts=ConnectedAccounts().Where(id=>!IsRemote(id)&&Data.Flag(Identity(id),"authenticated"))
             .Select(id=>new{
                 id=id=="manager"?"local-main":id,
                 label=AccountName(id),
-                key=LoginKey(Identity(id)),
+                key=Driver(id)=="codex"?LoginKey(Identity(id)):"",
+                external=External(id),
                 ready=!AccountLimits(id).Select(Data.Map).Any(limit=>Data.Number(limit,"used")>=100 &&
                     (Data.Number(limit,"resetsAt")??Int64.MaxValue)>DateTimeOffset.UtcNow.ToUnixTimeSeconds())
-            }).Where(entry=>entry.key.Length==64).ToArray();
+            }).Where(entry=>entry.external||entry.key.Length==64).ToArray();
         try{await runtime.Admin("/api/chat-workers",new{localAccounts});}
         catch(InvalidOperationException){/* A prior hub version may still be running. */}
         catch(System.Net.Http.HttpRequestException){/* Retry on the next roster refresh. */}

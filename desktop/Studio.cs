@@ -23,12 +23,41 @@ namespace SwarmDesktop
             return label;
         }
 
-        static TextBlock TitleCaption(string title,Brush color)
+        sealed class TitleCaption : FrameworkElement
         {
-            var label=OneLine(title,13,color);
-            // Chinese glyph ink sits high in this line box even when the box itself is centered.
-            label.RenderTransform=new TranslateTransform(0,2);
-            return label;
+            readonly FormattedText text;
+            readonly double inkCenter;
+
+            internal TitleCaption(string title, Brush color)
+            {
+                text = new FormattedText(title, System.Globalization.CultureInfo.CurrentUICulture,
+                    FlowDirection.LeftToRight, new Typeface(Palette.Family, FontStyles.Normal, FontWeights.Normal, FontStretches.Normal),
+                    13, color, 1);
+                var ink = text.BuildGeometry(new Point()).Bounds;
+                inkCenter = ink.IsEmpty ? text.Height / 2 : ink.Top + ink.Height / 2;
+                VerticalAlignment = VerticalAlignment.Center;
+            }
+
+            protected override Size MeasureOverride(Size available)
+            {
+                return new Size(Math.Ceiling(text.WidthIncludingTrailingWhitespace), TitleControlHeight);
+            }
+
+            protected override void OnRender(DrawingContext drawing)
+            {
+                text.PixelsPerDip = VisualTreeHelper.GetDpi(this).PixelsPerDip;
+                drawing.DrawText(text, new Point(0, RenderSize.Height / 2 - inkCenter));
+            }
+        }
+
+        static Canvas TitleIcon(string geometry, Brush foreground)
+        {
+            var icon = LineIcon(geometry, foreground);
+            var path = (System.Windows.Shapes.Path)icon.Children[0];
+            var ink = path.Data.Bounds;
+            path.RenderTransform = new TranslateTransform(
+                (icon.Width - ink.Width) / 2 - ink.Left, (icon.Height - ink.Height) / 2 - ink.Top);
+            return icon;
         }
 
         static TextBlock Glyph(string character, double size)
@@ -143,7 +172,7 @@ namespace SwarmDesktop
                     headline.Text=compact&&page=="devices"?Ui.T("设备与账号","Devices"):label;
                     headline.ToolTip=headline.Text!=label?label:null;
                     foreach(var button in actions.Children.OfType<Button>()){
-                        var title=button.Tag as TextBlock;
+                        var title=button.Tag as TitleCaption;
                         if(title!=null)title.Visibility=compact?Visibility.Collapsed:Visibility.Visible;
                     }
                 };
@@ -168,13 +197,13 @@ namespace SwarmDesktop
         {
             var foreground=emphasize?Palette.Amber:Palette.Muted;
             var button=Palette.Button("",onClick,emphasize?Palette.AmberBack:Brushes.Transparent,foreground,8);
-            var title=TitleCaption(text,foreground);
+            var title=new TitleCaption(text,foreground);
             title.Margin=new Thickness(6,0,0,0);
-            button.Content=Horizontal(LineIcon(geometry,foreground),title);
+            button.Content=Horizontal(TitleIcon(geometry,foreground),title);
             button.Tag=title;
             button.Margin=new Thickness(0,0,5,0);
             button.Padding=new Thickness(8,0,8,0);
-            button.BorderBrush=Brushes.Transparent;
+            button.BorderThickness=new Thickness(0);
             button.ToolTip=text;
             AutomationProperties.SetName(button,text);
             AlignTitleControl(button);
@@ -439,11 +468,10 @@ namespace SwarmDesktop
             return box;
         }
 
-        StackPanel ResourcePicker(Dictionary<string,int> options,Action changed,TaskDraft draft)
+        StackPanel ResourcePicker(Dictionary<string,int> options,Action changed,TaskDraft draft,string leadId)
         {
-            const int maxPerAccount=4;
+            const int defaultLimit=4;
             var list=Palette.Stack();
-            var picked=false;
             foreach(var account in ConnectedAccounts()){
                 var worker=account=="manager"?"local-main":account;
                 var driver=Driver(account);
@@ -451,38 +479,55 @@ namespace SwarmDesktop
                 var exhausted=AccountLimits(account).Select(Data.Map).Any(limit=>Data.Number(limit,"used")>=100 &&
                     (Data.Number(limit,"resetsAt")??Int64.MaxValue)>DateTimeOffset.UtcNow.ToUnixTimeSeconds());
                 var enabled=online&&!exhausted;
-                var active=enabled&&(!picked&&!Providers.Api(driver));
+                var active=enabled&&account==leadId;
                 if(draft!=null&&draft.Limits.Count>0)active=enabled&&draft.Limits.ContainsKey(worker)&&draft.Limits[worker]>0;
-                options[worker]=active?maxPerAccount:0;
-                if(active)picked=true;
+                int slotsCap=active&&draft!=null&&draft.Limits.ContainsKey(worker)?draft.Limits[worker]:defaultLimit;
+                options[worker]=active?slotsCap:0;
 
                 var label=OneLine(AccountName(account),13);
-                label.MaxWidth=181;
                 var endpoint=Providers.Api(driver)?Ui.T("模型 API","Model API"):DeviceName(account);
                 if(Data.Flag(Identity(account),"localModel"))endpoint=Ui.T("本地模型","Local model");
                 if(exhausted)endpoint=Ui.T("额度用完","Limit reached");
-                else if(!online)endpoint=Ui.T("设备离线","Device offline");
-                var icon=ProviderBadge(account);icon.Margin=new Thickness(0,0,9,0);
+                else if(!online)endpoint=Ui.T("设备离线","Offline");
+                var icon=ProviderBadge(account);icon.Margin=new Thickness(0,0,8,0);
                 var detail=OneLine(endpoint,11,Palette.Muted);
-                detail.MaxWidth=104;
-                detail.Margin=new Thickness(10,0,0,0);
-                var text=Horizontal(label,detail);
-                var team=Horizontal(icon,text);
-                var mark=OneLine("",12);
-                mark.Width=26;mark.TextAlignment=TextAlignment.Center;
-                var row=Surface(Palette.Pair(team,mark),null,8);
-                row.Padding=new Thickness(8,2,8,2);row.MinHeight=32;
-                row.BorderThickness=new Thickness(0);row.IsEnabled=enabled;row.Opacity=enabled?1:.65;
+                detail.MaxWidth=94;detail.Margin=new Thickness(6,0,0,0);
+                var team=new DockPanel();team.Children.Add(icon);team.Children.Add(Palette.Pair(label,detail));
+                var row=Surface(team,null,8);
+                row.Padding=new Thickness(7,0,9,0);row.Height=34;
+                row.BorderThickness=new Thickness(0);row.IsEnabled=enabled;row.Opacity=enabled?1:.68;
                 row.ToolTip=AccountName(account)+" · "+endpoint;
+                var toggle=Small("",null);
+                toggle.Height=28;toggle.Width=44;toggle.FontSize=13;
+                toggle.Padding=new Thickness(0);toggle.Margin=new Thickness(4,0,0,0);
+                var quantity=Small("",null);
+                quantity.Height=28;quantity.Width=91;quantity.FontSize=12;
+                quantity.Padding=new Thickness(0);quantity.Margin=new Thickness(4,0,0,0);
+                quantity.ToolTip=Ui.T("并行 Agent 上限。按任务量自动分工，超出上限的任务排队。","Concurrent agent limit. Extra tasks queue until a slot opens.");
+                AutomationProperties.SetName(quantity,Ui.T("并行数量 ","Agent limit ")+AccountName(account));
                 Action paint=delegate{
-                    mark.Text=options[worker]>0?"✓":"＋";
-                    mark.Foreground=options[worker]>0?Palette.Mint:Palette.Faint;
-                    row.Background=options[worker]>0?Palette.AccentBack:Brushes.Transparent;
+                    bool selected=options[worker]>0;
+                    toggle.Content=selected?"✓":"＋";
+                    toggle.Foreground=selected?Palette.Mint:Palette.Muted;
+                    toggle.Background=selected?Palette.AccentBack:Palette.Panel;
+                    toggle.Visibility=enabled?Visibility.Visible:Visibility.Collapsed;
+                    quantity.Visibility=selected?Visibility.Visible:Visibility.Collapsed;
+                    quantity.Content=slotsCap+Ui.T(" 个 Agent  ▾",slotsCap==1?" agent  ▾":" agents  ▾");
+                    row.Background=selected?Palette.AccentBack:Brushes.Transparent;
                     changed();
                 };
-                row.Click+=delegate{options[worker]=options[worker]>0?0:maxPerAccount;paint();};
+                RoutedEventHandler change=delegate{options[worker]=options[worker]>0?0:slotsCap;paint();};
+                row.Click+=change;toggle.Click+=change;
+                quantity.Click+=delegate{
+                    Choose(quantity,Enumerable.Range(1,8).Select(n=>Option((slotsCap==n?"✓  ":"    ")+n+Ui.T(" 个 Agent",n==1?" agent":" agents"),delegate{
+                        slotsCap=n;options[worker]=n;paint();
+                    })).ToArray());
+                };
                 AutomationProperties.SetName(row,Ui.T("选择执行端 ","Select worker ")+AccountName(account));
-                paint();list.Children.Add(row);
+                AutomationProperties.SetName(toggle,Ui.T("切换成员 ","Toggle worker ")+AccountName(account));
+                var line=Palette.Pair(row,Horizontal(quantity,toggle));
+                line.Margin=new Thickness(0,1,4,1);
+                paint();list.Children.Add(line);
             }
             return list;
         }

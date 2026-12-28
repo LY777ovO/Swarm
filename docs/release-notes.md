@@ -1,4 +1,9 @@
-# MergeBees 0.2.6
+# MergeBees 0.2.7
+
+- 从新会话或历史对话发起协作，按成员设置并行 Agent 上限。
+- 在 Codex 中用 `$swarm` 选择本机账号、多台电脑或指定模型。
+
+## MergeBees 0.2.6
 
 Swarm 现已更名为 MergeBees（开工蜂）。原来的账号、协作配置和 Codex 对话里的 `$swarm` 用法继续可用。
 

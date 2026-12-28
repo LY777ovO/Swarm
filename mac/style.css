@@ -16,3 +16,5 @@ body[data-theme="light"]{color-scheme:light;--bg:#fffdfa;--side:#f4ede4;--ink:#3
 body[data-theme="dark"]{color-scheme:dark;--bg:#201e1c;--side:#292624;--ink:#f6eee5;--dim:#bcac9b;--edge:#423c36;--tile:#302b27ca;--accent:#ffba58}
 .new-chat{max-width:680px}
 .new-chat label input{display:block;width:100%;margin-top:6px}
+
+.crew select{font:inherit;color:inherit;background:var(--side);border:1px solid #8885;border-radius:7px;padding:4px 8px}.crew select:disabled{visibility:hidden}

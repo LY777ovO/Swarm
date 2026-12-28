@@ -241,6 +241,10 @@ createServer(async (req,res)=>{
     const selected = (await manager('/api/state')).swarmTasks.find(task => task.id === locals.workspace);
     assert.equal(selected.project.bindings['local-b'], 'b'.repeat(64));
 
+    const allPCs = JSON.parse((await callStart({...twoAccounts,requestId:randomUUID(),team:'connected-computers'})).content[0].text);
+    assert.deepEqual(allPCs.selected.map(w=>w.id).sort(),['fixture-api','fixture-tests','local-main']);
+    const allLocal = JSON.parse((await callStart({...twoAccounts,requestId:randomUUID(),team:'local-accounts'})).content[0].text);
+    assert.deepEqual(allLocal.selected.map(w=>w.id),['local-main','local-b']);
     const twoPCs = { ...twoAccounts, requestId: randomUUID(), team: 'two-computers' };
     assert.match((await callStart(twoPCs)).content[0].text, /多台电脑在线/);
     await manager('/api/roster', { action: 'disable', kind: 'devices', id: 'fixture-tests' });

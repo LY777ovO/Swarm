@@ -580,12 +580,13 @@ namespace SwarmDesktop
 
         async Task CreateSwarm(ChatLink reference,TaskDraft draft=null,Action previous=null)
         {
-            if (reference.Thread.Length == 0 || reference.Remote) return;
+            if (reference.Remote) return;
+            bool fresh=String.IsNullOrEmpty(reference.Thread);
             var generation=profileVersion;
             var name = Input(false);
             name.Text = reference.Title.Length <= 80 ? reference.Title : reference.Title.Substring(0, 80);
             var path = Input(false);
-            path.Text = String.IsNullOrWhiteSpace(reference.Cwd) ? runtime.Root : reference.Cwd;
+            path.Text = fresh ? "" : String.IsNullOrWhiteSpace(reference.Cwd) ? runtime.Root : reference.Cwd;
             var intent = Input(true);
             if(draft!=null){
                 intent.Text=draft.Goal;
@@ -596,11 +597,12 @@ namespace SwarmDesktop
             intent.VerticalScrollBarVisibility = ScrollBarVisibility.Auto;
             intent.Loaded += delegate { intent.Focus(); };
             var options = new Dictionary<string,int>();
-            var fields=OrderForm(intent,name,path,options,draft);
+            var fields=OrderForm(intent,name,path,options,draft,reference.Account);
             var skills=SkillsForManager();
 
-            if (!Sheet(Ui.T("设置协作任务","Set up your team"), Ui.T("从这条对话开始  ·  ","Starting from  ·  ")+(reference.Title.Length>32?reference.Title.Substring(0,32)+"…":reference.Title), null, fields, Ui.T("开始协作","Start"), delegate {
+            if (!Sheet(Ui.T("设置协作任务","Set up your team"), fresh?AccountName(reference.Account)+Ui.T("  ·  新建会话","  ·  New chat"):Ui.T("继续  ·  ","Continue  ·  ")+(reference.Title.Length>32?reference.Title.Substring(0,32)+"…":reference.Title), null, fields, Ui.T("开始协作","Start"), delegate {
                 if (!options.Values.Any(n => n > 0)) return Ui.T("先勾一个能接任务的帮手。","Pick at least one available worker.");
+                if(fresh && String.IsNullOrWhiteSpace(name.Text)) name.Text=new string(intent.Text.Trim().Take(42).ToArray()).Replace("\n"," ").Replace("\r"," ");
                 if (String.IsNullOrWhiteSpace(intent.Text) || String.IsNullOrWhiteSpace(name.Text)) return Ui.T("给任务起个名字，再说说这次要做什么。","Name the task and describe what you want to do.");
                 if (name.Text.Trim().Length>90)return Ui.T("任务名太长了，缩到 90 字以内就行。","Keep the task name to 90 characters or fewer.");
                 if (!System.IO.Directory.Exists(path.Text.Trim())||!System.IO.Path.IsPathRooted(path.Text.Trim()))return Ui.T("用「浏览」选一个已有的 Git 项目。","Use Browse to choose an existing Git project.");
@@ -628,6 +630,15 @@ namespace SwarmDesktop
                     var fingerprint=Data.Text(Identity(account),"loginKey");
                     if(!IsRemote(account)&&fingerprint.Length==64)bindings[key]=fingerprint;
                 }
+                if(fresh){
+                    Notify(Ui.T("正在创建项目会话…","Creating project chat…"),false,true);
+                    try {
+                        var opened=await runtime.NewChat(AccountProfile(reference.Account), "建立项目会话「"+name.Text.Trim()+"」。只确认项目路径，等待后续派工，不要修改文件。",path.Text.Trim());
+                        reference.Thread=Data.Text(opened,"thread");
+                        if(String.IsNullOrWhiteSpace(reference.Thread))throw new InvalidOperationException(Ui.T("新会话未创建，请检查账号状态。","Chat creation failed. Check your account."));
+                        if(generation!=profileVersion)throw new InvalidOperationException(Ui.T("账号已切换，请重新选择。","Account changed. Select it again."));
+                    } finally { CloseNotice(); }
+                }
                 var result = await runtime.Admin("/api/swarm-create", new { title = name.Text.Trim(), requirement = intent.Text.Trim(), cwd = path.Text.Trim(), thread = reference.Thread, manager = reference.Account, pool,bindings });
                 var created = Data.Text(result, "id");
                 showHiddenTasks=false;
@@ -640,7 +651,7 @@ namespace SwarmDesktop
                 }
 
                 var command = "node \"" + System.IO.Path.Combine(runtime.Root, "cli.mjs") + "\" swarm-plan --workspace " + created + " --file <计划.json>";
-                var crew=string.Join("、",pool.Keys.Select(key=>key+" ("+Driver(key=="local-main"?"manager":key)+")"));
+                var crew=string.Join("、",pool.Keys.Select(key=>key+" ("+Driver(key=="local-main"?"manager":key)+", 最多 "+pool[key]+" 个 Agent)"));
                 var instruction = "请负责 MergeBees 协作任务 " + created + "，项目 " + path.Text.Trim() + "，目标：" + intent.Text.Trim() +
                     "\n根据已有对话和仓库，拆分修改范围互不冲突的工作，最多同时使用 " + pool.Values.Sum() + " 个 Agent。请实际调用 swarm_plan 或运行 " +
                     command + "。tasks 每项提供 id、title、brief 和 scope（相对路径数组，目录以 / 结尾）。需要使用另一任务产出的代码时，用 dependsOn 填它的任务 ID，例如测试依赖接口。保留独立工作并行。执行端为 "+crew+"。可为合适的执行端指定 worker，省略则由 MergeBees 按负载派发。按工作量决定任务数。Codex 的 effort 可选 low、medium、high，重复测试用 low，复杂实现视需要提高。跟进状态，全部交付后调用 swarm_integrate 并检查结果。没有 MCP 时用同一 cli.mjs 的 status 查进度，integrate --workspace "+created+" 合并。仅操作上述任务。" + skills;

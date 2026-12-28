@@ -44,7 +44,7 @@ namespace SwarmDesktop {
         var manager=Data.Text(Data.Map(Data.Get(group,"project")),"manager","manager");
         var lead=new DockPanel{LastChildFill=false};
         var logo=ProviderBadge(manager);logo.Margin=new Thickness(0,0,6,0);
-        lead.Children.Add(logo);lead.Children.Add(OneLine("Codex",13));
+        lead.Children.Add(logo);lead.Children.Add(OneLine(ClientName(manager),13));
         var root=Palette.Box(lead,Palette.Panel,Palette.Border,19,4);
         root.Padding=new Thickness(6,4,12,4);root.HorizontalAlignment=HorizontalAlignment.Center;root.VerticalAlignment=VerticalAlignment.Top;
         root.ToolTip=Ui.T("主会话 · ","Lead · ")+AccountName(manager);

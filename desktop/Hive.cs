@@ -52,9 +52,13 @@ namespace SwarmDesktop {
         if(Swarms.Length==0){showHiddenTasks=false;return Horizontal(chat,create);}
         var count=Swarms.Count(item=>hidden.Contains("task/"+Data.Text(item,"id")));
         if(count==0){showHiddenTasks=false;return Horizontal(chat,create);}
-        var toggle=Small(showHiddenTasks?"返回列表":"已隐藏  "+count,delegate{showHiddenTasks=!showHiddenTasks;RenderBoard();});
-        toggle.Background=Brushes.Transparent;toggle.BorderThickness=new Thickness(0);
-        toggle.Margin=new Thickness(0,0,8,0);toggle.Height=30;
+        var label=showHiddenTasks?Ui.T("返回列表","Back to tasks"):Ui.T("已隐藏","Hidden")+" "+count;
+        var toggle=Palette.Button("",delegate{showHiddenTasks=!showHiddenTasks;RenderBoard();},Brushes.Transparent,Palette.Muted,8);
+        toggle.Content=new TitleCaption(label,Palette.Muted);
+        toggle.BorderThickness=new Thickness(0);
+        toggle.Padding=new Thickness(8,0,8,0);
+        toggle.Margin=new Thickness(0,0,8,0);
+        AutomationProperties.SetName(toggle,label);
         return Horizontal(toggle,chat,create);
     }
 
@@ -65,7 +69,7 @@ namespace SwarmDesktop {
 
     async Task SetUpCodexDispatch(){
         if(!Sheet(Ui.T("Codex 派工","Dispatch from Codex"),
-            Ui.T("首次连接后，打开原来的 Codex 对话，在消息开头加 $swarm 就能派工。",
+            Ui.T("在 Codex 对话里输入 $swarm，接着写任务。",
                  "Connect once, then start a message in your existing Codex chat with $swarm to dispatch work."),
             null,DispatchPromptGuide(),Ui.T("连接 Codex","Connect Codex")))return;
         if(!await PrepareCodex())return;
@@ -74,16 +78,15 @@ namespace SwarmDesktop {
     }
 
     FrameworkElement DispatchPromptGuide(){
-        var placeholder=Ui.T("【写你的任务】","[write your task]");
+        var placeholder=Ui.T("给订单列表加筛选，补上分页测试。","Add order filters and test pagination.");
         var drafts=new[]{
-            Ui.T("$swarm 使用我在本机已连接的两个 Codex 账号，分工完成以下任务：\n",
-                 "$swarm Use my two connected local Codex accounts to split this task:\n")+placeholder,
-            Ui.T("$swarm 使用本机和另一台已连接的电脑，各用一个可用账号，分工完成以下任务：\n",
-                 "$swarm Use this PC and one connected PC, with one available account on each, to split this task:\n")+placeholder
+            Ui.T("$swarm 用本机的可用账号分工协作。\n","$swarm Split this work across available local accounts.\n")+placeholder,
+            Ui.T("$swarm 让本机和已连接的电脑分工协作。\n","$swarm Split this work across this PC and connected computers.\n")+placeholder,
+            Ui.T("$swarm 让 Claude Code 改接口，DeepSeek API 写测试。\n","$swarm Have Claude Code update the API and DeepSeek API write tests.\n")+placeholder
         };
         var entry=Input(true);
         entry.AcceptsReturn=true;
-        entry.Height=92;
+        entry.Height=78;
         entry.VerticalScrollBarVisibility=ScrollBarVisibility.Auto;
         entry.Text=drafts[0];
         ToolTipService.SetShowDuration(entry,10000);
@@ -108,7 +111,7 @@ namespace SwarmDesktop {
             copy.Content=Ui.T("复制提示词","Copy prompt");
             copy.IsEnabled=!String.IsNullOrWhiteSpace(entry.Text);
         };
-        var tabLabels=new[]{Ui.T("两个 Codex 账号","Two Codex accounts"),Ui.T("两台电脑","Two computers")};
+        var tabLabels=new[]{Ui.T("本机多账号","Local accounts"),Ui.T("多台电脑","Computers"),Ui.T("多模型","Models")};
         Action paint=delegate{
             for(int i=0;i<tabButtons.Count;i++){
                 tabButtons[i].Background=i==active?Palette.AmberBack:Brushes.Transparent;
@@ -130,8 +133,8 @@ namespace SwarmDesktop {
             tabs.Children.Add(button);tabButtons.Add(button);
         }
         paint();
-        var hint=Palette.Text(Ui.T("替换「写你的任务」，复制到 Codex 发送。要指定执行端，就写 MergeBees 里的账号或电脑名。",
-            "Replace the task text, then copy it into Codex. To pick specific workers, use their names as shown in MergeBees."),13,Palette.Muted);
+        var hint=Palette.Text(Ui.T("可指定账号、电脑、模型和并行数量。",
+            "Name accounts, computers or models and set agent limits."),13,Palette.Muted);
         hint.Margin=new Thickness(0,8,8,0);
         var editor=RoundedInput(entry,Ui.T("填写要交给 MergeBees 的任务","Describe what MergeBees should do"));
         AutomationProperties.SetName(entry,Ui.T("派工提示词",PromptExampleField));
@@ -140,7 +143,7 @@ namespace SwarmDesktop {
     }
 
     Button DispatchExample(){
-        var example=Ui.T("$swarm 使用我的两个 Codex 账号完成任务","$swarm Use my two Codex accounts for this task");
+        var example=Ui.T("$swarm 用本机的可用账号一起做","$swarm Use available accounts on this PC");
         var action=Palette.Button("",delegate{Observe(SetUpCodexDispatch);},Palette.Inset,Palette.Muted,10);
         var title=OneLine(example,13,Palette.Body);
         var edit=LineIcon("M2,9.5 L9.5,2 L12,4.5 L4.5,12 L2,12 Z M8,3.5 L10.5,6",Palette.Amber);
@@ -154,9 +157,9 @@ namespace SwarmDesktop {
     }
     static Button CreateButton(string text,RoutedEventHandler onClick) {
         var action=Palette.Button("",onClick,Palette.Accent,Palette.OnAccent,10);
-        var plus=LineIcon("M2.5,7 H11.5 M7,2.5 V11.5",Palette.OnAccent);
+        var plus=TitleIcon("M2.5,7 H11.5 M7,2.5 V11.5",Palette.OnAccent);
         plus.Margin=new Thickness(0,0,5,0);
-        action.Content=Horizontal(plus,TitleCaption(text,Palette.OnAccent));
+        action.Content=Horizontal(plus,new TitleCaption(text,Palette.OnAccent));
         action.Height=TitleControlHeight;action.BorderThickness=new Thickness(0);
         action.Padding=new Thickness(11,0,12,0);
         AutomationProperties.SetName(action,text);
@@ -234,16 +237,16 @@ namespace SwarmDesktop {
         var field=Input(false);
         var filter=FindBox(field,Ui.T("搜索已有对话","Search chats"));
         var createNew=false;
-        var fresh=Small(Ui.T("＋ 新建会话","＋ New chat"),delegate{
+        var fresh=CreateButton(Ui.T("新建会话","New chat"),delegate{
             createNew=true;
             if(dismiss!=null)dismiss();
         });
-        fresh.IsEnabled=false;
+        fresh.Height=filter.Height=32;fresh.Margin=new Thickness(8,0,0,0);fresh.IsEnabled=false;
         var searchRow=Palette.Pair(filter,fresh);searchRow.Margin=new Thickness(0,10,0,6);
         var list=Palette.Stack();
         var scroll=Scroll(list);
         scroll.MinHeight=88;
-        scroll.MaxHeight=Math.Max(110,Math.Min(260,ActualHeight-320));
+        scroll.MaxHeight=Math.Max(96,Math.Min(155,ActualHeight-346));
         ChatLink selected=null;
         Button next=null;
         Action sync=delegate{if(next!=null){next.IsEnabled=selected!=null;next.Opacity=next.IsEnabled?1:.38;}};
@@ -267,16 +270,17 @@ namespace SwarmDesktop {
                 var chat=new ChatLink{Account=owner,Thread=thread,Cwd=path,Title=title};
                 if(path.IndexOf("\\Swarm\\benchmarks\\",StringComparison.OrdinalIgnoreCase)>=0||
                    path.IndexOf("\\Swarm\\.swarm\\",StringComparison.OrdinalIgnoreCase)>=0)continue;
-                var caption=OneLine(title,14);
-                var folder=OneLine(owner==account?path:AccountName(owner)+"  ·  "+path,12,Palette.Faint);
+                var caption=OneLine(title,13);
+                var folder=OneLine(System.IO.Path.GetFileName(path.TrimEnd((char)92,(char)47)),11,Palette.Faint);
+                folder.MaxWidth=98;folder.Margin=new Thickness(12,0,0,0);
                 var mark=Glyph("\uE73E",14);
                 mark.Foreground=Palette.Mint;
                 mark.Margin=new Thickness(10,0,2,0);
                 mark.Visibility=selected!=null&&thread==selected.Thread?Visibility.Visible:Visibility.Hidden;
-                var row=Surface(Palette.Pair(Palette.Stack(caption,folder),mark),null,9);
+                var row=Surface(Palette.Pair(Palette.Pair(caption,folder),mark),null,9);
                 row.Background=mark.Visibility==Visibility.Visible?Palette.AccentBack:Brushes.Transparent;
                 row.BorderThickness=new Thickness(0);
-                row.Padding=new Thickness(10,6,10,6);
+                row.ToolTip=title+"\n"+path;row.Padding=new Thickness(8,0,6,0);row.Height=31;
                 AutomationProperties.SetName(row,"选择对话 "+title);
                 row.Click+=async delegate{
                     if(generation!=profileVersion){Notify("登录已变化，请重新选择账号");return;}
@@ -298,7 +302,7 @@ namespace SwarmDesktop {
                 };
                 list.Children.Add(row);
             }
-            if(list.Children.Count==0)list.Children.Add(Palette.Text(entries.Length==0?"没有可用对话，请先在账号中开始一次聊天。":"没有匹配的对话",13,Palette.Faint));
+            if(list.Children.Count==0)list.Children.Add(Palette.Text(entries.Length==0?"暂无记录，点击「新建会话」即可开始。":"没有匹配的对话",13,Palette.Faint));
         };
         Action<string> load=null;
         load=async delegate(string id) {
@@ -339,11 +343,11 @@ namespace SwarmDesktop {
         }
         field.TextChanged+=delegate{selected=null;snippet.Children.Clear();sync();if(account!=null)draw();};
         if(draft.Source!=null)foreach(var id in accounts)if(draft.Source.StartsWith(id+"/")){load(id);break;}
-        if(account==null&&screenshot==null)load(accounts[0]);
-        var accept=Sheet(Ui.T("新建协作任务","New task"),Ui.T("从哪条对话开始？","Which chat should lead?"),null,panel,Ui.T("下一步","Next"),delegate{return selected==null?Ui.T("先挑一条对话。","Pick a chat to get started."):"";},delegate(Button btn){next=btn;sync();});
+        if(account==null)load(accounts[0]);
+        var accept=Sheet(Ui.T("新建协作任务","New task"),Ui.T("选择主账号，开始新会话或继续之前的对话。","Start fresh or continue a conversation."),null,panel,Ui.T("下一步","Next"),delegate{return selected==null?Ui.T("先挑一条对话。","Pick a chat to get started."):"";},delegate(Button btn){next=btn;sync();});
         closed=true;
         if(generation!=profileVersion){Notify("账号已切换，请重新发起协作");return;}
-        if(createNew&&account!=null){OpenAccount(account);NewSolo(account);return;}
+        if(createNew&&account!=null){await CreateSwarm(new ChatLink{Account=account,Thread="",Title="",Cwd=""},draft,previous);return;}
         if(accept && selected!=null)await CreateSwarm(selected,draft,previous);
     }
 

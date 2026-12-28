@@ -41,3 +41,24 @@ test('new Swarm workspaces isolate repository snapshot and task identity', async
     rmSync(scratch, { recursive: true, force: true });
   }
 });
+
+test('general teams support one local worker, mixed CLIs and multiple PCs without including API endpoints', async()=>{
+ const {resolveTeam}=await import('../lib/workspaces.mjs');
+ const host={id:'a',local:true,device:'local',ready:true,key:'a',driver:'codex'};
+ const group=[host,{...host,id:'alias'}, {...host,id:'b',key:'b'}, {...host,id:'claude',driver:'claude',key:''},
+   {...host,id:'api',key:'',driver:'deepseek'}, {...host,id:'x',driver:'compatible',key:''},
+   ...['pc2','pc3','pc4'].map(id=>({...host,local:false,device:id,id,ready:id!=='pc4'}))];
+ assert.deepEqual(resolveTeam('local-accounts',[host]),[host]);
+ assert.deepEqual(resolveTeam('local-accounts',group).map(w=>w.id),['a','b','claude']);
+ assert.deepEqual(resolveTeam('connected-computers',group).map(w=>w.id),['a','pc2','pc3']);
+ assert.throws(()=>resolveTeam('connected-computers',[host]),/没有已连接/);
+});
+test('worker limit constrains actual simultaneous claims',async()=>{
+ const {claim}=await import('../lib/state.mjs');
+ for(const cap of [1,2,4,8]){
+  const g={project:{base:'base',pool:{alpha:cap}},runs:{},events:[],tasks:{}};
+  for(let i=0;i<=cap;i++)g.tasks['j'+i]={id:'j'+i,target:'alpha',status:'queued',title:'Task',history:[]};
+  for(let i=0;i<cap;i++)assert.ok(claim(g,'alpha',()=>true,'r'+i).job);
+  assert.equal(claim(g,'alpha',()=>true,'next').job,null);
+ }
+});

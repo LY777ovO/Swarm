@@ -134,6 +134,9 @@ namespace SwarmDesktop {
     }
     void Choose(FrameworkElement anchor,params MenuItem[] items) {
         var m=Menu(items);
+#if SWARM_PREVIEW
+        if(preview=="teamcheck")anchor.ContextMenu=m;
+#endif
         m.PlacementTarget=anchor;
         m.Placement=PlacementMode.Bottom;
         m.IsOpen=true;
@@ -206,10 +209,10 @@ namespace SwarmDesktop {
         var footer=Palette.Pair(previousButton==null?(UIElement)new Border():previousButton,controls);
         if(previousButton!=null){previousButton.HorizontalAlignment=HorizontalAlignment.Left;previousButton.Margin=new Thickness(0,16,0,0);previousButton.BorderThickness=new Thickness(0);previousButton.Background=Brushes.Transparent;}
         if(wizard){
-            primary.FontSize=cancel.FontSize=15;
-            primary.Height=cancel.Height=37;
+            primary.FontSize=cancel.FontSize=13;
+            primary.Height=cancel.Height=32;
             primary.Padding=cancel.Padding=new Thickness(18,0,18,0);
-            if(previousButton!=null){previousButton.FontSize=15;previousButton.Height=37;}
+            if(previousButton!=null){previousButton.FontSize=13;previousButton.Height=32;}
         }
         var info=Palette.Text(detail,14,Palette.Muted);
         info.Margin=new Thickness(0,5,0,14);
@@ -219,7 +222,7 @@ namespace SwarmDesktop {
         DockPanel.SetDock(footer,Dock.Bottom);
         pane.Children.Add(footer);pane.Children.Add(Scroll(box));
         var panel=Palette.Box(pane,Palette.Panel,Palette.Border,15,20);
-        panel.Width=wizard?490:448;
+        panel.Width=wizard?452:448;
         panel.MaxHeight=Math.Max(280,stage.ActualHeight-28);
         panel.Margin=new Thickness(12);
         panel.VerticalAlignment=VerticalAlignment.Center;

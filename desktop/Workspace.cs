@@ -146,6 +146,7 @@ namespace SwarmDesktop
                 if(screenshot!=null && preview=="title-audit"){AuditTitleBars();return;}
                 if(screenshot!=null && preview=="showcase"){RecordAccounts();return;}
                 if(screenshot!=null && preview=="pairing"){RecordPairing();return;}
+                if(screenshot!=null && preview=="teamcheck"){AuditTeamSetup();return;}
                 if(screenshot!=null && preview=="crew"){RecordCrew();return;}
                 if(screenshot!=null && preview=="quota"){CaptureQuota();return;}
 #endif

@@ -279,12 +279,12 @@ namespace SwarmDesktop
             }
         }
 
-        internal Task<IDictionary<string, object>> NewChat(string profile, string text)
+        internal Task<IDictionary<string, object>> NewChat(string profile, string text, string cwd)
         {
-            return Codex("manager-start", null, profile, text);
+            return Codex("manager-start", null, profile, text, null, cwd);
         }
 
-        async Task<IDictionary<string, object>> Codex(string operation, string thread, string profile, string message,string clientId=null)
+        async Task<IDictionary<string, object>> Codex(string operation, string thread, string profile, string message,string clientId=null,string projectDir=null)
         {
             if ((operation == "manager-history" || operation == "manager-send" || !String.IsNullOrEmpty(thread)) &&
                 !System.Text.RegularExpressions.Regex.IsMatch(thread ?? "", @"^[a-f0-9-]{36}$", System.Text.RegularExpressions.RegexOptions.IgnoreCase))
@@ -296,6 +296,7 @@ namespace SwarmDesktop
             var info=NodeStart(args);
             CaptureNodeOutput(info);
             info.EnvironmentVariables["SWARM_HOME"] = Path.Combine(root, ".swarm");
+            if(operation=="manager-start")info.EnvironmentVariables["MERGEBEES_PROJECT_DIR"]=projectDir;
             if(clientId!=null)SetClient(info,operation.Split(' ').Last(),clientId);
             using (var proc = Process.Start(info))
             {

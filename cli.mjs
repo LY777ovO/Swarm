@@ -44,6 +44,7 @@ try {
   } else if (['manager-history', 'manager-list', 'manager-send', 'manager-start', 'manager-identity','chat-models','chat-turn'].includes(command)) {
     const runtime = join(home, 'runtime', 'node_modules', '@openai', 'codex-win32-x64', 'vendor', 'x86_64-pc-windows-msvc', 'bin', 'codex.exe');
     const identity = { thread: opts.thread, profile: opts['codex-home'] || join(homedir(), '.codex'), binary: opts.codex || (existsSync(runtime) ? runtime : 'codex'), cwd: root };
+    if(command==='manager-start' && process.env.MERGEBEES_PROJECT_DIR) identity.cwd=process.env.MERGEBEES_PROJECT_DIR;
     const reply = command.startsWith('chat-') ? await (await import('./lib/chat.mjs')).chat(identity,command)
       : command === 'manager-identity' ? await managerIdentity({ ...identity, quick: opts.quick === '1' }).then(({ rateLimits, ...account }) => ({ ...account, limits: normalizeLimits(rateLimits) }))
       : command === 'manager-history' ? await managerHistory(identity) : command === 'manager-list' ? await managerSessions(identity)

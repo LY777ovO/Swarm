@@ -134,7 +134,7 @@ async function operation(input){
    const result=await admin('/api/swarm-create',{title:goal.slice(0,68),cwd:current.cwd,thread,manager:id,pool,bindings,requirement:goal});
    for(const pair of selected)await launch(...pair);
    const cli='SWARM_HOME='+quote(data)+' '+quote(process.execPath)+' '+quote(join(root,'cli.mjs'));
-   const crew=selected.map(([slot,worker])=>slot+' ('+worker.kind+')').join(', ');
+   const crew=selected.map(([slot,worker])=>slot+' ('+worker.kind+', max '+pool[slot]+' agents)').join(', ');
    await queueManager({...lead,thread,resume:true,text:'Swarm '+result.id+' · '+goal+'\nSplit into non-overlapping code changes. Available workers: '+crew+'. Run '+cli+' swarm-plan --workspace '+result.id+' --file <plan.json> with JSON {"tasks":[{"id":"slug","title":"...","brief":"...","scope":["src/"]}]}. Optionally specify worker or let Swarm choose by load. Set effort to low for routine Codex tasks and medium or high when warranted. Check status, integrate --workspace '+result.id+' and verify.'});
    return {id:result.id};
  }
