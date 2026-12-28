@@ -15,7 +15,16 @@ Got a second PC? Open Swarm on both, connect with a code, and work on the same p
 
 Start from a Codex chat and pick who helps out. Use Codex, Claude Code, Cursor, TRAE, Antigravity, an API like DeepSeek, or a local Ollama model. Change of plan? Just say so in the same chat.
 
-**Dispatch from Codex.** Connect once, then type `$swarm` in an existing chat. Ask to use your two Codex accounts, two connected PCs, or specific worker names. Edit and copy an example in Swarm. [Setup](docs/setup.md#从-codex-对话派工)
+## Dispatch from your Codex chat
+
+In Swarm, open **Tasks → Codex dispatch → Connect Codex**, then reopen your existing chat. Change the example to fit your task and send it.
+
+```text
+$swarm Use my two Codex accounts to add order filters. Have one update the API and the other write tests.
+$swarm Use this PC and the paired PC. Have one update the API and the other write tests.
+```
+
+To pick specific workers, use the account or device names shown in Swarm. Leave Swarm running in the system tray and use the same chat to check progress or change the plan. The `$swarm` skill is the chat entry point. Swarm’s background service connects accounts and dispatches work across devices. [Setup](docs/setup.md#从-codex-对话派工)
 
 <details>
 <summary>See a task run in the app</summary>

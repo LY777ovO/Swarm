@@ -15,7 +15,16 @@
 
 从一条 Codex 对话开始，挑几个适合的帮手。Codex、Claude Code、Cursor、TRAE、Antigravity、DeepSeek API 和 Ollama 本地模型都可以加入。做到一半想改主意？回原来的对话说一声。
 
-**直接从 Codex 派工。** 连接一次后，在原对话里输入 `$swarm 使用我的两个 Codex 账号，分工完成以下任务……`。也可以选两台电脑或写出指定账号的名字。Swarm 里有可编辑的提示词模板。[连接方式](docs/setup.md#从-codex-对话派工)
+## 在 Codex 里直接派工
+
+在 Swarm 里点「协作任务 → Codex 派工 → 连接 Codex」，然后重新打开原对话。把下面的任务换成你自己的，发出去就行。
+
+```text
+$swarm 使用我的两个 Codex 账号去完成以下任务：给订单列表加筛选，一个改接口，一个补测试。
+$swarm 用本机和另一台已配对的电脑，一个改接口，一个补测试。
+```
+
+想点名就写 Swarm 里显示的账号或电脑名称。平时让 Swarm 在托盘运行即可，补需求和查进度都在原对话里说。`$swarm` 是聊天里的入口，账号连接和跨机器派工由 Swarm 后台处理。[连接指南](docs/setup.md#从-codex-对话派工)
 
 <details>
 <summary>看看实际协作界面</summary>
