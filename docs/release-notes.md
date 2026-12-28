@@ -1,7 +1,7 @@
 # Swarm 0.2.0 Preview
 
 - **Two accounts on one PC.** Run both Codex accounts in parallel with independent quotas.
-- **One code to connect a second PC.** Start from the same Git revision, run jobs on both machines, and review the returned commits on the host.
+- **Work on the same project from two PCs.** Connect with a code, run agents on both machines, and review their work from the host.
 - **Bring your own workers.** Continue a Codex chat and pick among coding agents, model APIs, or a local model.
 
 [Windows connection guide](setup.md) · [macOS setup](macos.md)
