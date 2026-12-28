@@ -1,4 +1,4 @@
-<p align="center"><img src="docs/media/logo.png" width="76" alt="Swarm"></p>
+<p align="center"><img src="https://github.com/user-attachments/assets/5efa2b24-2e43-4e52-977f-33b55f678a0f" width="76" alt="Swarm"></p>
 <h1 align="center">Swarm</h1>
 <p align="center">多个 Codex 账号，一个窗口，一起开工。</p>
 <p align="center"><a href="https://github.com/LY777ovO/Swarm/releases">下载安装</a> · <a href="docs/media/swarm-launch-30s.mp4">30 秒演示</a> · <a href="README.md">English</a></p>
@@ -7,7 +7,7 @@
 
 手上有好几个 Codex 账号，还得一个用完再切下一个？把它们都加到 Swarm，同一台电脑上就能一起做一个项目。一个改接口，一个补测试，各用各的额度，进度也在同一个窗口里看。
 
-![Swarm 并行派发任务、跟进测试结果并处理需求变更](docs/media/dispatch.gif)
+![Swarm 并行派发任务、跟进测试结果并处理需求变更](https://github.com/user-attachments/assets/69555386-1fa5-4b7f-93c1-f5a2191f2fc8)
 
 手边还有一台电脑？两台都打开 Swarm，用连接码连上，就可以一起做同一个项目。各自改代码，回主机看结果。
 
@@ -26,7 +26,7 @@ Windows 解压整个目录后打开 `Swarm.exe`。需要 Node.js 24+、Git 和 .
 
 ## 同一个活儿，能快多少？
 
-![同一任务下单 Codex 串行和双账号并行的耗时及 token 对照](docs/media/usage-benchmark-zh.png)
+![同一任务下单 Codex 串行和双账号并行的耗时及 token 对照](https://github.com/user-attachments/assets/cec26ede-cd7a-4201-a098-7db9b26f0468)
 
 双账号并行后，耗时从 **26.21 秒降至 15.79 秒（−39.7%）**，token 从 **38,935 降至 31,772（−18.4%）**。同任务、同模型，每组各跑一次，均通过 10/10 项验收。[测试细节](docs/release-notes.md#同设备消耗测试)
 
