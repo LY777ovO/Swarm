@@ -26,8 +26,8 @@
 
 | 平台 | 安装包 |
 | --- | --- |
-| Windows x64 | `Swarm-Windows-x64.zip` |
-| macOS · Apple Silicon 和 Intel | `Swarm-macOS-Universal.zip` · [安装指南](docs/macos.md) |
+| Windows x64 | [下载 Windows 版](https://github.com/LY777ovO/Swarm/releases/latest/download/Swarm-Windows-x64.zip) |
+| macOS · Apple Silicon 和 Intel | [下载 macOS 版](https://github.com/LY777ovO/Swarm/releases/latest/download/Swarm-macOS-Universal.zip) · [安装指南](docs/macos.md) |
 
 Windows 解压整个目录后打开 `Swarm.exe`。需要 Node.js 24+、Git 和 .NET Framework 4.8，主机还需登录 Codex CLI。选择至少有一次 Git 提交的项目即可开始。
 

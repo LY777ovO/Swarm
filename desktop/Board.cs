@@ -224,20 +224,33 @@ namespace SwarmDesktop
             }
             var result=await runtime.Admin("/api/lan-invite",new{host});
             var value=Data.Text(result,"code");
-            if(InviteCodeSheet(value,Data.Text(result,"url"))){
-                Clipboard.SetText(value);
+            if(InviteCodeSheet(value,Data.Text(result,"url"),Data.Number(result,"maxJoins")??1)){
                 Notify(Ui.T("连接码已复制","Connection code copied"));
             }
         }
 
-        bool InviteCodeSheet(string value,string address)
+        bool InviteCodeSheet(string value,string address,long maxJoins,Action<string> copyCode=null)
         {
             var code=Input(false);code.Text=value;code.IsReadOnly=true;
-            var detail=Ui.T("把这串码带到另一台电脑，在 Swarm 里点「加入主机」。码只能用一次，5 分钟内有效。",
-                "Take this code to the other PC and choose Join host in Swarm. It’s good for one use in the next 5 minutes.");
+            code.FontFamily=new FontFamily("Consolas");
+            code.TextWrapping=TextWrapping.Wrap;
+            code.HorizontalScrollBarVisibility=ScrollBarVisibility.Disabled;
+            var detail=Ui.T("在要加入的电脑上打开 Swarm，点「加入主机」。这串码 5 分钟内最多可邀请 "+maxJoins+" 台电脑。",
+                "Open Swarm on the other PCs and choose Join host. This code can connect up to "+maxJoins+" computers within 5 minutes.");
             var hint=OneLine(address,12,Palette.Muted);hint.Margin=new Thickness(0,8,0,0);
             var form=Palette.Stack(Field(Ui.T("连接码","Connection code"),RoundedInput(code,"SW1-…")),hint);
-            return Sheet(Ui.T("邀请电脑","Invite device"),detail,null,form,Ui.T("复制连接码","Copy code"));
+            var button=Ui.T("复制连接码","Copy code");
+            return Sheet(Ui.T("邀请电脑","Invite device"),detail,null,form,button,delegate{
+                try{
+                    if(copyCode!=null)copyCode(value);
+                    else System.Windows.Forms.Clipboard.SetDataObject(value,true,5,80);
+                    return "";
+                }catch(System.Runtime.InteropServices.ExternalException){
+                    code.Focus();code.SelectAll();
+                    return Ui.T("剪贴板正在被占用。连接码已选中，稍后点「复制连接码」重试。",
+                        "The clipboard is busy. The code is selected. Try Copy code again in a moment.");
+                }
+            },delegate(Button copy){System.Windows.Automation.AutomationProperties.SetName(copy,button);});
         }
 
         sealed class LanTarget {

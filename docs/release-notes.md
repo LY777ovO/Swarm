@@ -1,4 +1,7 @@
-# Swarm 0.2.0
+# Swarm 0.2.1
+
+- 主机生成一串连接码，5 分钟内最多可邀请 8 台电脑。每台加入后单独显示。
+- Windows 剪贴板忙时，Swarm 会先重试。复制暂时失败，连接码仍留在弹窗里。
 
 Tired of switching Codex accounts every time one hits its limit? Add them to Swarm and work on the same project in parallel, each with its own quota.
 

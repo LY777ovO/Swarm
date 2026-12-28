@@ -165,9 +165,17 @@ namespace SwarmDesktop {
             new LanTarget{Id="local-cursor",Driver="cursor",Label=Ui.T("已连接","Signed in")}
         };
         var selected=targets[1];
+        var copies=0;
         RecordPreview(delegate(int frame,Action<string> click){
-            if(frame==9)Dispatcher.BeginInvoke(new Action(delegate{InviteCodeSheet(sample,"https://192.168.1.10:4382");}));
-            if(frame==40&&dismiss!=null)dismiss();
+            if(frame==9)Dispatcher.BeginInvoke(new Action(delegate{
+                InviteCodeSheet(sample,"https://192.168.1.10:4382",8,delegate(string value){
+                    if(value!=sample)throw new Exception("Invite code changed while copying");
+                    if(++copies==1)throw new System.Runtime.InteropServices.ExternalException("Clipboard busy",unchecked((int)0x800401D0));
+                });
+            }));
+            if(frame==21 || frame==37)click(Ui.T("复制连接码","Copy code"));
+            if(frame==22 && (dismiss==null || copies!=1))throw new Exception("The invite sheet did not survive a busy clipboard");
+            if(frame==40 && (dismiss!=null || copies!=2))throw new Exception("The invite sheet did not close after retry");
             if(frame==44){
                 displayNames["device/local"]="Notebook";
                 RenderBoard();

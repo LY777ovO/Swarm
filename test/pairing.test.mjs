@@ -7,8 +7,8 @@ import {join} from 'node:path';
 import {tmpdir} from 'node:os';
 import {test} from 'node:test';
 
-test('Windows LAN pairing selects other providers and an API worker returns a Git commit',
-    {skip:process.platform!=='win32',timeout:45000},async()=>{
+test('One Windows LAN invite joins multiple providers and an API worker returns a Git commit',
+    {skip:process.platform!=='win32',timeout:45000},async(ctx)=>{
   const scratch=mkdtempSync(join(tmpdir(),'swarm-lan-code-'));
   process.env.SWARM_HOME=join(scratch,'host');
   const {startHub}=await import('../lib/hub.mjs');
@@ -20,19 +20,27 @@ test('Windows LAN pairing selects other providers and an API worker returns a Gi
   const admin=(route,body)=>request(url,credentials().admin,route,body);
   let worker, api;
   try{
-    const {code}=await admin('/api/lan-invite',{host:'127.0.0.1'});
+    const {code,maxJoins}=await admin('/api/lan-invite',{host:'127.0.0.1'});
+    assert.equal(maxJoins,8);
     const decoded=readPairingCode(code);
     const wrongPin='SW1-'+Buffer.from(JSON.stringify([decoded.url.origin,'0'.repeat(64),decoded.invitation])).toString('base64url');
     await assert.rejects(redeemPairingCode(wrongPin,'Wrong peer'),/证书/);
     await assert.rejects(request(url,'','/pair/redeem',{name:'Cleartext',invitation:decoded.invitation}),/HTTPS/);
-    const joined=await redeemPairingCode(code,'Independent worker','compatible');
-    await assert.rejects(redeemPairingCode(code,'Second attempt'),/已使用/);
+    const identity='a'.repeat(64);
+    const [joined,claude,cursor]=await Promise.all([
+      redeemPairingCode(code,'Independent worker','compatible'),
+      redeemPairingCode(code,'Claude computer','claude',identity),
+      redeemPairingCode(code,'Cursor computer','cursor'),
+    ]);
+    assert.equal(new Set([joined.id,claude.id,cursor.id]).size,3);
+    assert.equal(new Set([joined.key,claude.key,cursor.key]).size,3);
     const state=await admin('/api/state');
     assert.equal(state.roster.devices[joined.id].label,'Independent worker');
     assert.equal(state.roster.agents[joined.id].driver,'compatible');
-    const extra=await admin('/api/lan-invite',{host:'127.0.0.1'});
-    const identity='a'.repeat(64);
-    const claude=await redeemPairingCode(extra.code,'Claude computer','claude',identity);
+    assert.equal(state.roster.agents[cursor.id].driver,'cursor');
+    const claims=await Promise.allSettled(Array.from({length:maxJoins-2},(_,i)=>redeemPairingCode(code,'Extra computer '+i)));
+    assert.equal(claims.filter(result=>result.status==='fulfilled').length,maxJoins-3);
+    assert.match(String(claims.find(result=>result.status==='rejected')?.reason),/名额已用完/);
     const pulse={worker:claude.id,machine:'Claude computer',authenticated:true,loginKey:identity};
     await assert.rejects(request(url,claude.key,'/worker/heartbeat',{...pulse,kind:'codex'}),/不一致/);
     await request(url,claude.key,'/worker/heartbeat',{...pulse,kind:'claude',loginKey:'b'.repeat(64)});
@@ -75,6 +83,13 @@ test('Windows LAN pairing selects other providers and an API worker returns a Gi
     const merged=await admin('/api/integrate',{workspace:id});
     assert.equal(merged.review,true);
     assert.match(git(merged.path,'show','HEAD:answer.js'),/answer = 42/);
+    const expiring=await admin('/api/lan-invite',{host:'127.0.0.1'});
+    ctx.mock.timers.enable({apis:['Date'],now:expiring.expires});
+    try{
+      await assert.rejects(redeemPairingCode(expiring.code,'Too late'),/已过期/);
+    }finally{
+      ctx.mock.timers.reset();
+    }
   }finally{
     if(worker&&worker.exitCode==null)worker.kill();
     if(api){api.close();api.closeAllConnections();}

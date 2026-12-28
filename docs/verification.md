@@ -17,7 +17,7 @@ Windows · Node.js v24.17.0。每种传输先预热 3 次，再连续测 20 次�
 
 - `npm.cmd test` 运行账号识别、配对、隔离、修订、合并、HTTP 样例验收与模拟 API 测试。测试使用临时目录和测试身份，无需真实 API Key。
 - `test/providers.test.mjs` 让本地模拟 Chat Completions 接口和文件工蜂同时领取任务，实际写入两个不同文件，提交、回传、合并，并检查合并后的内容。另测越界写入、未选择 API 的派发拒绝和用量字段。
-- `test/pairing.test.mjs` 验证 HTTPS 连接码、一次性兑换、远端客户端类型、登录身份及远端 API 工蜂的实际 Git 交付。模型服务使用本地测试响应。
+- `test/pairing.test.mjs` 检查多台电脑用同一码并发加入、设备凭据相互独立、到时或用完名额后拒绝加入，也覆盖远端 Agent 回传 Git 提交。模型服务使用本地测试响应。
 - `node test/latency.mjs` 测 HTTP。测 HTTPS 时先设置 `NODE_EXTRA_CA_CERTS` 指向受信的测试证书，再运行 `node test/latency.mjs <测试证书> <测试私钥>`。测试证书应覆盖 127.0.0.1。
 - OCR 样例有专门的 HTTP 验收用例。普通 Git 项目合并后运行 `git diff --check` 并标记待验收，仍需运行项目本身的测试。
 

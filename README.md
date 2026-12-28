@@ -26,8 +26,8 @@ Start from a Codex chat and pick who helps out. Use Codex, Claude Code, Cursor, 
 
 | Platform | Package |
 | --- | --- |
-| Windows x64 | `Swarm-Windows-x64.zip` |
-| macOS · Apple Silicon and Intel | `Swarm-macOS-Universal.zip` · [Setup](docs/macos.md) |
+| Windows x64 | [Download for Windows](https://github.com/LY777ovO/Swarm/releases/latest/download/Swarm-Windows-x64.zip) |
+| macOS · Apple Silicon and Intel | [Download for macOS](https://github.com/LY777ovO/Swarm/releases/latest/download/Swarm-macOS-Universal.zip) · [Setup](docs/macos.md) |
 
 On Windows, extract the full folder and open `Swarm.exe`. You’ll need Node.js 24+, Git, .NET Framework 4.8, and a signed-in Codex CLI on the host. Start from a project with at least one Git commit.
 
