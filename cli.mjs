@@ -15,7 +15,7 @@ try {
     const remote = opts.bind && !['127.0.0.1', 'localhost', '::1'].includes(opts.bind);
     check(!remote || (opts.cert && opts.key), 'LAN listener requires a TLS certificate and key');
     const server = startHub(opts);
-    server.on('listening', () => console.log('Swarm hub listening on', server.address().address, server.address().port));
+    server.on('listening', () => console.log('MergeBees hub listening on', server.address().address, server.address().port));
     server.on('error', error => { console.error(error.message); process.exitCode = 1; });
   } else if (command === 'worker') {
     await runWorker({ ...opts, key: opts.key || process.env.SWARM_JOINED_WORKER_KEY || (!opts['key-file'] && (!opts.id || opts.id === 'local-b') ? credentials().local : undefined) });
@@ -32,7 +32,7 @@ try {
     const profile=resolve(opts['codex-home']);
     const expected=opts.expected,target=opts.target;
     check(process.platform==='win32'&&new RegExp('^codex-(?:B|local-[a-f0-9]{7})$').test((await import('node:path')).basename(profile)) &&
-      (await import('node:path')).dirname(profile)===join(process.env.LOCALAPPDATA,'Swarm'),'只能切换 Swarm 独立配置');
+      (await import('node:path')).dirname(profile)===join(process.env.LOCALAPPDATA,'Swarm'),'只能切换 MergeBees 独立配置');
     const restored=await (await import('./lib/manager.mjs')).restoreTeam({profile,binary:opts.codex,cwd:root,expected,target});
     console.log(JSON.stringify(restored));
   } else if (command === 'client-check') {

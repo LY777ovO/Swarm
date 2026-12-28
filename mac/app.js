@@ -35,7 +35,7 @@ async function openChat(id,session,created){
    make(row,'span',a.name);
    make(row,'small',a.kind);
  }
- make(form,'small',t('勾选模型 API 后，Swarm 会把任务和分给它的文件发过去。','If you pick a model API, Swarm sends it the task and its assigned files.'));
+ make(form,'small',t('勾选模型 API 后，MergeBees 会把任务和分给它的文件发过去。','If you pick a model API, MergeBees sends it the task and its assigned files.'));
  button(form,t('开始协作','Start task'),async()=>{
   const pool=Object.fromEntries(Object.entries(slots).filter(([,n])=>n.checked).map(([k])=>[k,4]));
   await call('start',{id,thread:session.id,text:goal.value,pool});await show('tasks');
@@ -71,6 +71,7 @@ function card(a){
 async function show(next){
  const ticket=++version;page=next;area.replaceChildren();wait();
  const names={accounts:t('账号','Accounts'),tasks:t('协作任务','Tasks')};
+ document.title=$('#brand').textContent=t('MergeBees（开工蜂）','MergeBees');
  heading(names[page]);$('nav').replaceChildren();
  for(const [key,label] of Object.entries(names))button($('nav'),label,()=>show(key)).setAttribute('aria-current',String(key===page));
  $('#lang').textContent=zh?'English':'简体中文';$('#reload').textContent=t('刷新','Refresh');

@@ -15,8 +15,8 @@ $src+=('Appearance Board Compose Dashboard Dispatch FolderPicker Glass Hive Mead
 $src+=('antigravity-color claude-color codex-color cursor deepseek-color openai trae-color'.Split(' ')|ForEach-Object{"desktop/icons/$_.png"})
 $src+=('demo-media desktop.test latency pairing.test providers.test state.test transport.test workspaces.test'.Split(' ')|ForEach-Object{"test/$_.mjs"})
 $out=Join-Path $PSScriptRoot ('dist/preview-'+(Get-Date -Format yyyyMMdd-HHmmss))
-$source=Join-Path $out 'Swarm'
-$win=Join-Path $out 'Swarm-Windows'
+$source=Join-Path $out 'MergeBees'
+$win=Join-Path $out 'MergeBees-Windows'
 function Copy-ReleaseFiles($from,$to,$files){
  foreach($name in $files){
   $path=Join-Path $from $name
@@ -46,17 +46,23 @@ function New-ReleaseZip($folder,$name,$files){
 if(Test-Path -LiteralPath $out){throw 'Output folder exists'}
 Copy-ReleaseFiles $PSScriptRoot $source $src
 Copy-ReleaseFiles $source $win $shared
-New-ReleaseZip $source 'Swarm-GitHub' $src
+New-ReleaseZip $source 'MergeBees-GitHub' $src
 Push-Location -LiteralPath $source
 try{
- & .\desktop\Build.cmd '..\Swarm-Windows\Swarm.exe'
+ & .\desktop\Build.cmd '..\MergeBees-Windows\MergeBees.exe'
  if($LASTEXITCODE){throw 'Desktop build failed'}
  & npm.cmd test
  if($LASTEXITCODE){throw 'Tests failed'}
 }finally{Pop-Location}
-New-ReleaseZip $win 'Swarm-Windows-x64' ($shared+@('Swarm.exe'))
+New-ReleaseZip $win 'MergeBees-Windows-x64' ($shared+@('MergeBees.exe'))
 & python (Join-Path $PSScriptRoot 'mac/pack.py') $out
 if($LASTEXITCODE){throw 'macOS packaging failed'}
-$mac='Swarm-macOS-Universal.zip'
+$mac='MergeBees-macOS-Universal.zip'
 ((Get-FileHash -Algorithm SHA256 -LiteralPath (Join-Path $out $mac)).Hash.ToLower()+'  '+$mac)|Add-Content -Encoding ascii -LiteralPath (Join-Path $out 'SHA256SUMS.txt')
+# Latest-download URLs resolve by asset filename, including the pre-rename names.
+foreach ($filename in 'Windows-x64.zip','macOS-Universal.zip','GitHub.zip') {
+ $legacy='Swarm-'+$filename
+ Copy-Item -LiteralPath (Join-Path $out ('MergeBees-'+$filename)) -Destination (Join-Path $out $legacy)
+ ((Get-FileHash -Algorithm SHA256 -LiteralPath (Join-Path $out $legacy)).Hash.ToLower()+'  '+$legacy)|Add-Content -Encoding ascii -LiteralPath (Join-Path $out 'SHA256SUMS.txt')
+}
 Write-Output $out

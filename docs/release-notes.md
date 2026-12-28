@@ -1,4 +1,10 @@
-# Swarm 0.2.5
+# MergeBees 0.2.6
+
+Swarm 现已更名为 MergeBees（开工蜂）。原来的账号、协作配置和 Codex 对话里的 `$swarm` 用法继续可用。
+
+Swarm is now MergeBees. Your existing configuration and `$swarm` commands still work.
+
+## Swarm 0.2.5
 
 - 在 Codex 消息前加 `$swarm`，可以直接指定「两个 Codex 账号」「本机和另一台电脑」，也可以点名。派工弹窗带有可编辑、可复制的提示词。
 - 调整标题栏操作按钮里的字形位置，加号、文字和窗口控件沿同一条中心线。

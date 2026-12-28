@@ -35,7 +35,7 @@ static int spawn_node(int *fd,char **args){
 static void cleanup(void){if(child>0){kill(child,SIGTERM);waitpid(child,0,0);child=-1;}}
 static void warn(void){
  Obj box=get(cls("NSAlert"),"new");
- put(box,"setMessageText:",str("Swarm could not start"));
+ put(box,"setMessageText:",str("MergeBees could not start"));
  put(box,"setInformativeText:",str("Install Node.js 24+, Git and Codex CLI. Check ~/Library/Application Support/Swarm and restart."));
  get(box,"runModal");
 }
@@ -58,8 +58,8 @@ int main(){
  Obj bar=get(cls("NSMenu"),"new");
  for(int i=0;i<2;i++){
    Obj root=get(cls("NSMenuItem"),"new"),menu=get(cls("NSMenu"),"new");
-   put(menu,"setTitle:",str(i?"Edit":"Swarm"));put(bar,"addItem:",root);put(root,"setSubmenu:",menu);
-   if(!i)item(menu,"Quit Swarm","terminate:","q");
+   put(menu,"setTitle:",str(i?"Edit":"MergeBees"));put(bar,"addItem:",root);put(root,"setSubmenu:",menu);
+   if(!i)item(menu,"Quit MergeBees","terminate:","q");
    else{item(menu,"Cut","cut:","x");item(menu,"Copy","copy:","c");item(menu,"Paste","paste:","v");item(menu,"Select All","selectAll:","a");item(menu,"Undo","undo:","z");}
  }
  put(app,"setMainMenu:",bar);
@@ -79,7 +79,7 @@ int main(){
  close(fd[0]);line[strcspn(line,"\r\n")]=0;
  Rect frame={0,0,1040,670};
  Obj window=((Obj(*)(Obj,Obj,Rect,I,I,signed char))msg)(get(cls("NSWindow"),"alloc"),sel("initWithContentRect:styleMask:backing:defer:"),frame,15,2,0);
- put(window,"setTitle:",str("Swarm"));
+ put(window,"setTitle:",str("MergeBees"));
  Obj web=((Obj(*)(Obj,Obj,Rect,Obj))msg)(get(cls("WKWebView"),"alloc"),sel("initWithFrame:configuration:"),frame,get(cls("WKWebViewConfiguration"),"new"));
  num(web,"setAutoresizingMask:",18);put(window,"setContentView:",web);
  Obj url=put(cls("NSURL"),"URLWithString:",str(line));

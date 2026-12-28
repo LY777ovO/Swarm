@@ -80,7 +80,7 @@ namespace SwarmDesktop
             var item = Data.Map(Data.Get(group, "project"));
             var key = "manager/" + Data.Text(group, "id");
             chats[key] = new ChatLink { Account = Data.Text(item, "manager", "manager"), Thread = Data.Text(item, "thread"),
-                Title = Data.Text(item, "title", "Swarm 任务"), Cwd = Data.Text(item,"cwd"), IsManager = true };
+                Title = Data.Text(item, "title", "MergeBees 任务"), Cwd = Data.Text(item,"cwd"), IsManager = true };
             return key;
         }
 
@@ -266,7 +266,7 @@ namespace SwarmDesktop
                     histories[id] = Swarms.SelectMany(group => Data.Map(Data.Get(group, "runs")).Values.Select(Data.Map).Select(run => new { group, run }))
                         .Where(item => Data.Text(item.run, "worker") == id && Data.Text(item.run, "thread").Length > 0)
                         .GroupBy(item => Data.Text(item.run, "thread")).Select(items => items.Last()).Select(item => (object)new Dictionary<string, object> {
-                            { "id", Data.Text(item.run, "thread") }, { "attempt", Data.Text(item.run, "id") }, { "title", Data.Text(Data.Map(Data.Get(Data.Map(Data.Get(item.group, "tasks")), Data.Text(item.run, "task"))), "title", "Swarm 执行会话") }
+                            { "id", Data.Text(item.run, "thread") }, { "attempt", Data.Text(item.run, "id") }, { "title", Data.Text(Data.Map(Data.Get(Data.Map(Data.Get(item.group, "tasks")), Data.Text(item.run, "task"))), "title", "MergeBees 执行会话") }
                         }).ToArray();
                     return;
                 }
@@ -641,9 +641,9 @@ namespace SwarmDesktop
 
                 var command = "node \"" + System.IO.Path.Combine(runtime.Root, "cli.mjs") + "\" swarm-plan --workspace " + created + " --file <计划.json>";
                 var crew=string.Join("、",pool.Keys.Select(key=>key+" ("+Driver(key=="local-main"?"manager":key)+")"));
-                var instruction = "请负责 Swarm 协作任务 " + created + "，项目 " + path.Text.Trim() + "，目标：" + intent.Text.Trim() +
+                var instruction = "请负责 MergeBees 协作任务 " + created + "，项目 " + path.Text.Trim() + "，目标：" + intent.Text.Trim() +
                     "\n根据已有对话和仓库，拆分修改范围互不冲突的工作，最多同时使用 " + pool.Values.Sum() + " 个 Agent。请实际调用 swarm_plan 或运行 " +
-                    command + "。tasks 每项提供 id、title、brief 和 scope（相对路径数组，目录以 / 结尾）。需要使用另一任务产出的代码时，用 dependsOn 填它的任务 ID，例如测试依赖接口。保留独立工作并行。执行端为 "+crew+"。可为合适的执行端指定 worker，省略则由 Swarm 按负载派发。按工作量决定任务数。Codex 的 effort 可选 low、medium、high，重复测试用 low，复杂实现视需要提高。跟进状态，全部交付后调用 swarm_integrate 并检查结果。没有 MCP 时用同一 cli.mjs 的 status 查进度，integrate --workspace "+created+" 合并。仅操作上述任务。" + skills;
+                    command + "。tasks 每项提供 id、title、brief 和 scope（相对路径数组，目录以 / 结尾）。需要使用另一任务产出的代码时，用 dependsOn 填它的任务 ID，例如测试依赖接口。保留独立工作并行。执行端为 "+crew+"。可为合适的执行端指定 worker，省略则由 MergeBees 按负载派发。按工作量决定任务数。Codex 的 effort 可选 low、medium、high，重复测试用 low，复杂实现视需要提高。跟进状态，全部交付后调用 swarm_integrate 并检查结果。没有 MCP 时用同一 cli.mjs 的 status 查进度，integrate --workspace "+created+" 合并。仅操作上述任务。" + skills;
                 await runtime.Manager(reference.Thread, instruction, AccountProfile(reference.Account));
                 await runtime.Admin("/api/swarm-brief", new { workspace = created });
             }

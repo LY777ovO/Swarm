@@ -71,7 +71,7 @@ namespace SwarmDesktop
             if (initialPage == "devices" || initialPage == "devices-hover") page = "devices";
             if (initialPage == "events") page = initialPage;
 
-            Title = "Swarm";
+            Title = Ui.T("MergeBees（开工蜂）","MergeBees");
             MinWidth = 690;
             MinHeight = 390;
             RestoreSize();
@@ -418,7 +418,7 @@ namespace SwarmDesktop
             var close = Small("×", delegate { CloseChat(); });
             System.Windows.Automation.AutomationProperties.SetName(close, "关闭聊天");
             var actions = Horizontal();
-            startSwarm = Small(Ui.T("发起 Swarm","Start Swarm"), async delegate { await CreateSwarm(reference); });
+            startSwarm = Small(Ui.T("发起协作","Start collaboration"), async delegate { await CreateSwarm(reference); });
             actions.Children.Add(startSwarm);
             if (!taskChat && page != "sessions") { actions.Children.Add(pinButton); actions.Children.Add(close); }
             var bar = Palette.Pair(OneLine(reference.Thread.Length == 0 ? "" : reference.Title, 14), actions);
@@ -613,7 +613,7 @@ namespace SwarmDesktop
                     if(expected.Length>0 && LoginKey(Identity(current.Account))!=expected)throw new InvalidOperationException(Ui.T("请先切回此任务绑定的工作区","Return to the original workspace to continue"));
                 }
                 if(conversation!=key||!chats.ContainsKey(key)||DraftId(key)!=savedKey)return;
-                var message = current.IsManager ? "关于 Swarm 任务 " + key.Substring("manager/".Length) + "，请跟进以下消息。如需改需求，对受影响的工作调用 swarm_revise。已声明依赖的下游会自动续跑，给已有任务补依赖可调用 swarm_dependencies。\n" + text : text;
+                var message = current.IsManager ? "关于 MergeBees 任务 " + key.Substring("manager/".Length) + "，请跟进以下消息。如需改需求，对受影响的工作调用 swarm_revise。已声明依赖的下游会自动续跑，给已有任务补依赖可调用 swarm_dependencies。\n" + text : text;
                 if (current.Thread.Length == 0 || Settings(key).Custom)
                 {
                     await DirectTurn(key,message);

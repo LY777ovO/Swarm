@@ -42,7 +42,7 @@ namespace SwarmDesktop
             var brand = Hive(23,0,0,false);
             brand.HorizontalAlignment=HorizontalAlignment.Left;
             brand.Margin=new Thickness(18,0,0,0);
-            brand.ToolTip = "Swarm";
+            brand.ToolTip = Ui.T("MergeBees（开工蜂）","MergeBees");
             return brand;
         }
 
@@ -93,7 +93,7 @@ namespace SwarmDesktop
                     if(sending||dismiss!=null)return;
                     var key=conversation;var pin=docked;
                     SaveDraft();CloseFlyout();if(key!=null)CloseChat();
-                    Ui.English=!Ui.English;SaveTheme();connection.Text=Ui.T("已连接","Connected");
+                    Ui.English=!Ui.English;Title=Ui.T("MergeBees（开工蜂）","MergeBees");SaveTheme();connection.Text=Ui.T("已连接","Connected");
                     BuildRail();RenderTabs();RenderBoard();
                     if(key!=null)OpenChat(key,pin);
                 });
@@ -232,7 +232,7 @@ namespace SwarmDesktop
             internal string Key {get{return Source+"/"+Name;}}
         }
         readonly List<SkillFile> catalog=new List<SkillFile>();
-        readonly string[] sources={Ui.T("全部来源","Sources"),"Codex","Claude Code","Cursor","Antigravity",Ui.T("共享目录","Shared"),"Swarm"};
+        readonly string[] sources={Ui.T("全部来源","Sources"),"Codex","Claude Code","Cursor","Antigravity",Ui.T("共享目录","Shared"),"MergeBees"};
         int skillSource;
         string skillFilter="";
         bool removedSkills;
@@ -409,7 +409,7 @@ namespace SwarmDesktop
         string SkillsForManager()
         {
             ScanSkills();
-            var local=catalog.Where(p=>p.Source=="Codex"||p.Source==Ui.T("共享目录","Shared")||p.Source=="Swarm").ToArray();
+            var local=catalog.Where(p=>p.Source=="Codex"||p.Source==Ui.T("共享目录","Shared")||p.Source=="MergeBees").ToArray();
             var names=local.Where(p=>!hidden.Contains("skills/"+p.Key)).Select(p=>p.Name).ToArray();
             var blocked=local.Where(p=>hidden.Contains("skills/"+p.Key)).Select(p=>p.Path).ToArray();
             return "\n按需从本机技能库选择与目标直接相关的技能，可不调用。仅阅读匹配的 SKILL.md，勿向其他设备发送本机路径。技能目录包括 ~/.codex/skills、~/.agents/skills 和 "+Path.Combine(runtime.Root,"skills")+"。"+

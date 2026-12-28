@@ -1,7 +1,7 @@
 @echo off
 setlocal
 set "SWARM_FX=%WINDIR%\Microsoft.NET\Framework64\v4.0.30319"
-set "SWARM_EXE=Swarm.exe"
+set "SWARM_EXE=MergeBees.exe"
 set "SWARM_PREVIEW="
 if /I "%~2"=="preview" set "SWARM_PREVIEW=/define:SWARM_PREVIEW test\MotionPreview.cs"
 if not "%~1"=="" set "SWARM_EXE=%~1"

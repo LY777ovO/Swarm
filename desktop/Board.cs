@@ -237,8 +237,8 @@ namespace SwarmDesktop
             code.FontFamily=new FontFamily("Consolas");
             code.TextWrapping=TextWrapping.Wrap;
             code.HorizontalScrollBarVisibility=ScrollBarVisibility.Disabled;
-            var detail=Ui.T("在要加入的电脑上打开 Swarm，点「加入主机」。这串码 5 分钟内最多可邀请 "+maxJoins+" 台电脑。",
-                "Open Swarm on the other PCs and choose Join host. This code can connect up to "+maxJoins+" computers within 5 minutes.");
+            var detail=Ui.T("在要加入的电脑上打开 MergeBees，点「加入主机」。这串码 5 分钟内最多可邀请 "+maxJoins+" 台电脑。",
+                "Open MergeBees on the other PCs and choose Join host. This code can connect up to "+maxJoins+" computers within 5 minutes.");
             var hint=OneLine(address,12,Palette.Muted);hint.Margin=new Thickness(0,8,0,0);
             var form=Palette.Stack(Field(Ui.T("连接码","Connection code"),RoundedInput(code,"SW1-…")),hint);
             var button=Ui.T("复制连接码","Copy code");
@@ -552,18 +552,18 @@ namespace SwarmDesktop
             var windows=error as System.ComponentModel.Win32Exception;
             if(windows!=null){
                 if(windows.NativeErrorCode==2||windows.NativeErrorCode==3)return Ui.T(
-                    "这一步需要的程序没有找到。重新打开「添加账号」检查该客户端，或重新解压完整的 Swarm 安装包。",
-                    "A required program was not found. Check the client under Add account, or extract the full Swarm ZIP again.");
+                    "这一步需要的程序没有找到。重新打开「添加账号」检查该客户端，或重新解压完整的 MergeBees 安装包。",
+                    "A required program was not found. Check the client under Add account, or extract the full MergeBees ZIP again.");
                 if(windows.NativeErrorCode==1223)return Ui.T(
                     "Windows 取消了安装授权。要继续配置，请重试并在系统弹窗中允许安装。",
                     "Windows setup was cancelled. To continue, retry and approve the installer when prompted.");
             }
             if(error is FileNotFoundException||error is DirectoryNotFoundException)return Ui.T(
-                "这一步需要的文件或目录已不存在。请重新选择项目目录，或者解压完整的 Swarm 安装包。",
-                "A required file or folder is missing. Select the project folder again or extract the full Swarm ZIP.");
+                "这一步需要的文件或目录已不存在。请重新选择项目目录，或者解压完整的 MergeBees 安装包。",
+                "A required file or folder is missing. Select the project folder again or extract the full MergeBees ZIP.");
             if(error is UnauthorizedAccessException)return Ui.T(
-                "Swarm 无法写入这个目录。请将安装包解压到自己的文件夹，或为项目选择可写入的目录。",
-                "Swarm cannot write to this folder. Extract Swarm into a user-owned folder, or choose a writable project directory.");
+                "MergeBees 无法写入这个目录。请将安装包解压到自己的文件夹，或为项目选择可写入的目录。",
+                "MergeBees cannot write to this folder. Extract MergeBees into a user-owned folder, or choose a writable project directory.");
             return error.Message;
         }
         static bool TryCopyText(string value,Action<string> copy=null)

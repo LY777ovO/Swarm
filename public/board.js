@@ -40,7 +40,7 @@ function render(data) {
   const { project, tasks, runs, agents, accounts, metrics, events, integration } = data;
   const active = Object.values(agents).filter(x => Date.now() - Date.parse(x.lastAt) < 35_000);
   select('title').textContent = project ? 'OCR 批处理进度页' : '协作工作台';
-  select('requirement').textContent = project?.requirement || '还没开工。从 Swarm 选一条对话开始。';
+  select('requirement').textContent = project?.requirement || '还没开工。从 MergeBees 选一条对话开始。';
   select('revision').textContent = project ? `需求 v${project.revision}` : '待绑定';
   select('thread').textContent = project ? `原对话 · ${project.thread.slice(-8)}` : '';
   const running = Object.values(runs).filter(run => run.status === 'running').length;
@@ -146,7 +146,7 @@ async function update() {
   busy = true;
   try {
     const response = await fetch('/api/state', { headers: key ? { Authorization: `Bearer ${key}` } : {}, signal: AbortSignal.timeout(3500) });
-    if (!response.ok) throw new Error(response.status === 401 ? '请用 Swarm 提供的看板链接打开。' : '暂时无法读取看板。');
+    if (!response.ok) throw new Error(response.status === 401 ? '请用 MergeBees 提供的看板链接打开。' : '暂时无法读取看板。');
     render(await response.json());
     select('warning').hidden = true;
     select('connection').classList.add('live');

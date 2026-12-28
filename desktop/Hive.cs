@@ -130,10 +130,10 @@ namespace SwarmDesktop {
             tabs.Children.Add(button);tabButtons.Add(button);
         }
         paint();
-        var hint=Palette.Text(Ui.T("替换「写你的任务」，复制到 Codex 发送。要指定执行端，就写 Swarm 里的账号或电脑名。",
-            "Replace the task text, then copy it into Codex. To pick specific workers, use their names as shown in Swarm."),13,Palette.Muted);
+        var hint=Palette.Text(Ui.T("替换「写你的任务」，复制到 Codex 发送。要指定执行端，就写 MergeBees 里的账号或电脑名。",
+            "Replace the task text, then copy it into Codex. To pick specific workers, use their names as shown in MergeBees."),13,Palette.Muted);
         hint.Margin=new Thickness(0,8,8,0);
-        var editor=RoundedInput(entry,Ui.T("填写要交给 Swarm 的任务","Describe what Swarm should do"));
+        var editor=RoundedInput(entry,Ui.T("填写要交给 MergeBees 的任务","Describe what MergeBees should do"));
         AutomationProperties.SetName(entry,Ui.T("派工提示词",PromptExampleField));
         editor.Margin=new Thickness(0,8,0,8);
         return Palette.Stack(tabs,editor,copy,hint);

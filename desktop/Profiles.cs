@@ -134,8 +134,8 @@ namespace SwarmDesktop {
     {
         try{runtime.CheckPackage();}
         catch(InvalidOperationException error){
-            if(Confirm(Ui.T("安装文件不完整","Swarm files are missing"),error.Message,Ui.T("重新下载","Download Swarm")))
-                OpenSetupLink("https://github.com/SwarmOvo/Swarm/releases/latest/download/Swarm-Windows-x64.zip");
+            if(Confirm(Ui.T("安装文件不完整","MergeBees files are missing"),error.Message,Ui.T("重新下载","Download MergeBees")))
+                OpenSetupLink("https://github.com/SwarmOvo/MergeBees/releases/latest/download/MergeBees-Windows-x64.zip");
             return false;
         }
         var missing=runtime.MissingWindowsTools(needsGit);
@@ -150,7 +150,7 @@ namespace SwarmDesktop {
             return false;
         }
         if(!Confirm(Ui.T("先准备这台电脑","Set up this PC"),
-            Ui.T("Swarm 会安装 ","Swarm will install ")+names+Ui.T("，装好后继续刚才的操作。",", then continue where you left off."),
+            Ui.T("MergeBees 会安装 ","MergeBees will install ")+names+Ui.T("，装好后继续刚才的操作。",", then continue where you left off."),
             Ui.T("安装并继续","Install and continue")))return false;
         configuringWindows=true;
         Notify(Ui.T("正在配置 ","Setting up ")+names+"…",persistent:true);
@@ -203,7 +203,7 @@ namespace SwarmDesktop {
                     ? Ui.T("已识别到 "+AppTitle(driver)+" 桌面应用。","The "+AppTitle(driver)+" desktop app was detected.")
                     : "";
                 var detail=intro+Ui.T("委派代码任务需要 "+provider+" 的本机执行组件。配置完成后会继续连接。",
-                    "To delegate coding tasks, Swarm needs the local "+provider+" worker. Setup will continue the connection.");
+                    "To delegate coding tasks, MergeBees needs the local "+provider+" worker. Setup will continue the connection.");
                 if(!Confirm(Ui.T("连接 ","Connect ")+AppTitle(driver),detail,Ui.T("配置执行组件","Set up worker")))return;
                 Notify(Ui.T("正在安装执行组件 · ","Installing worker · ")+ProviderTitle(driver));
                 await runtime.InstallClientTool(driver);
@@ -309,7 +309,7 @@ namespace SwarmDesktop {
         var folder=Input(false);
         var form=Palette.Stack(Field(Ui.T("账号名称","Account name"),alias),Field(Ui.T("独立 CLI 路径","Separate CLI executable"),Palette.Pair(file,pick)));
         if(driver=="claude")form.Children.Add(Field("CLAUDE_CONFIG_DIR",folder));
-        form.Children.Add(Palette.Text(Ui.T("选择已登录的独立 CLI。Swarm 将运行它读取登录状态，仅在返回不同账号时添加。","Use a trusted CLI with its own login. Swarm checks its account before adding it."),12,Palette.Muted));
+        form.Children.Add(Palette.Text(Ui.T("选择已登录的独立 CLI。MergeBees 将运行它读取登录状态，仅在返回不同账号时添加。","Use a trusted CLI with its own login. MergeBees checks its account before adding it."),12,Palette.Muted));
         if(!Sheet(Ui.T("连接 ","Connect ")+name,"",null,form,Ui.T("验证并添加","Verify and add"),delegate{
             if(String.IsNullOrWhiteSpace(alias.Text)||alias.Text.Length>50)return Ui.T("请输入账号名称","Enter an account name");
             if(!Path.IsPathRooted(file.Text)||!File.Exists(file.Text)||!file.Text.EndsWith(".exe",StringComparison.OrdinalIgnoreCase))return Ui.T("请选择有效的 CLI","Choose a CLI executable");
@@ -398,8 +398,8 @@ namespace SwarmDesktop {
         if(!await EnsureLocalSetup())return false;
         if(runtime.HasCodex)return true;
         if(!Confirm(Ui.T("设置 Codex","Set up Codex"),
-            Ui.T("这台电脑还没有 Codex CLI。Swarm 会从官方 npm 源下载到自己的目录，然后打开登录。",
-                "Codex CLI is missing. Swarm will install it from the official npm registry into its own folder, then open sign-in."),
+            Ui.T("这台电脑还没有 Codex CLI。MergeBees 会从官方 npm 源下载到自己的目录，然后打开登录。",
+                "Codex CLI is missing. MergeBees will install it from the official npm registry into its own folder, then open sign-in."),
             Ui.T("安装并登录","Install and sign in")))return false;
         Notify(Ui.T("正在下载并安装 Codex CLI，完成后会打开登录。","Downloading Codex CLI. Sign-in will open when setup finishes."),persistent:true);
         var setupNotice=notice;

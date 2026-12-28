@@ -269,7 +269,7 @@ namespace SwarmDesktop {
     async void RemoveItem(string kind,string id,string label) {
         CloseFlyout();
         if(id=="local" || id=="manager" || id=="local-b"){
-            if(!Confirm("从 Swarm 移除",label+" 将从账号页隐藏，可在设备与账号中恢复。保留原客户端登录和会话。",Ui.T("移除","Remove")))return;
+            if(!Confirm("从 MergeBees 移除",label+" 将从账号页隐藏，可在设备与账号中恢复。保留原客户端登录和会话。",Ui.T("移除","Remove")))return;
             if(id!="manager")await Act(async delegate{await runtime.Admin("/api/roster",new{kind=kind,id=id,action="disable"});});
             HideItem(kind+"/"+id);
             return;
@@ -314,7 +314,7 @@ namespace SwarmDesktop {
     MenuItem Removal(string kind,string id,string label) {
         var key=kind+"/"+id;
         if(hidden.Contains(key))return Option(Ui.T("恢复显示","Show"),delegate{HideItem(key,false);});
-        return Option(id=="manager"||id=="local-b"?"从 Swarm 移除":"删除连接",delegate{RemoveItem(kind,id,label);});
+        return Option(id=="manager"||id=="local-b"?"从 MergeBees 移除":"删除连接",delegate{RemoveItem(kind,id,label);});
     }
     void SkillPreview(string name,string path) {
         try{
@@ -324,7 +324,7 @@ namespace SwarmDesktop {
         }catch(Exception ex){Alert(ActionError(ex));}
     }
     void RemoveSkill(string name,string path) {
-        if(!Confirm("移除 "+name,"从 Swarm 技能库移除。保留源文件，不影响其他客户端使用。",Ui.T("移除","Remove")))return;
+        if(!Confirm("移除 "+name,"从 MergeBees 技能库移除。保留源文件，不影响其他客户端使用。",Ui.T("移除","Remove")))return;
         HideItem("skills/"+name);
     }
     void ChangeSkillFile(string name,string path,bool restore) {
@@ -333,7 +333,7 @@ namespace SwarmDesktop {
         if(!restore && !Confirm("删除本机技能？",name+" 将从所有使用该目录的客户端中移除。保留可恢复的本地备份。\n"+original,"删除"))return;
         try {
             if((File.GetAttributes(Path.GetDirectoryName(original))&FileAttributes.ReparsePoint)!=0 ||
-               (File.GetAttributes(path)&FileAttributes.ReparsePoint)!=0)throw new IOException("链接目录只支持从 Swarm 移除。");
+               (File.GetAttributes(path)&FileAttributes.ReparsePoint)!=0)throw new IOException("链接目录只支持从 MergeBees 移除。");
             File.Move(restore?backup:original,restore?original:backup);
             HideItem("skills/"+name,!restore);
         }catch(Exception e){ Alert(ActionError(e)); }

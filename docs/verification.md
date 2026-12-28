@@ -1,4 +1,4 @@
-# Swarm 怎么测
+# MergeBees 怎么测
 
 ## 派发延迟
 
@@ -27,13 +27,13 @@ Windows · Node.js v24.17.0。每种传输先预热 3 次，再连续测 20 次�
 
 ```powershell
 New-Item -ItemType Directory -Force .swarm
-.\desktop\Build.cmd Swarm-grid.exe preview
-Start-Process -FilePath .\Swarm-grid.exe -ArgumentList '--snapshot .swarm/launch-showcase-dark.gif showcase-dark' -WindowStyle Hidden -Wait
-Start-Process -FilePath .\Swarm-grid.exe -ArgumentList '--snapshot .swarm/launch-dispatch.gif dispatch' -WindowStyle Hidden -Wait
-Start-Process -FilePath .\Swarm-grid.exe -ArgumentList '--snapshot .swarm/launch-showcase-en-dark.gif showcase-en-dark' -WindowStyle Hidden -Wait
-Start-Process -FilePath .\Swarm-grid.exe -ArgumentList '--snapshot .swarm/launch-dispatch-en.gif dispatch-en' -WindowStyle Hidden -Wait
-Start-Process -FilePath .\Swarm-grid.exe -ArgumentList '--snapshot .swarm/launch-pairing.gif pairing-dark' -WindowStyle Hidden -Wait
-Start-Process -FilePath .\Swarm-grid.exe -ArgumentList '--snapshot .swarm/launch-pairing-en.gif pairing-en-dark' -WindowStyle Hidden -Wait
+.\desktop\Build.cmd MergeBees-grid.exe preview
+Start-Process -FilePath .\MergeBees-grid.exe -ArgumentList '--snapshot .swarm/launch-showcase-dark.gif showcase-dark' -WindowStyle Hidden -Wait
+Start-Process -FilePath .\MergeBees-grid.exe -ArgumentList '--snapshot .swarm/launch-dispatch.gif dispatch' -WindowStyle Hidden -Wait
+Start-Process -FilePath .\MergeBees-grid.exe -ArgumentList '--snapshot .swarm/launch-showcase-en-dark.gif showcase-en-dark' -WindowStyle Hidden -Wait
+Start-Process -FilePath .\MergeBees-grid.exe -ArgumentList '--snapshot .swarm/launch-dispatch-en.gif dispatch-en' -WindowStyle Hidden -Wait
+Start-Process -FilePath .\MergeBees-grid.exe -ArgumentList '--snapshot .swarm/launch-pairing.gif pairing-dark' -WindowStyle Hidden -Wait
+Start-Process -FilePath .\MergeBees-grid.exe -ArgumentList '--snapshot .swarm/launch-pairing-en.gif pairing-en-dark' -WindowStyle Hidden -Wait
 node test/demo-media.mjs
 ```
 
@@ -41,7 +41,7 @@ node test/demo-media.mjs
 
 ## 本地打包
 
-在 Windows 上准备 PowerShell 7、Python 3 和 Zig 0.14.1，确保 zig 在 PATH 内，运行 `pwsh -File Pack.ps1`。打包仅从发布清单复制文件，输出三份 ZIP 和校验值。
+在 Windows 上准备 PowerShell 7、Python 3 和 Zig 0.14.1，确保 zig 在 PATH 内，运行 `pwsh -File Pack.ps1`。打包仅从发布清单复制文件，输出三份 MergeBees ZIP，并为旧下载链接保留对应文件名。
 
 - 身份回归测试模拟同一邮箱的两个工作区、无权切换、返回身份不一致和切换后领错任务。没有对真实用户执行切换。
 - macOS 打包检查覆盖两种架构、可执行权限、本地服务访问和资源加载。

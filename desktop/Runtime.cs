@@ -81,7 +81,7 @@ namespace SwarmDesktop
             http.Timeout = TimeSpan.FromSeconds(2.5);
         }
 
-        internal string PairingPath { get { return Path.Combine(root, "Swarm-PC2.zip"); } }
+        internal string PairingPath { get { return Path.Combine(root, "MergeBees-PC2.zip"); } }
         internal string Root { get { return root; } }
         string JoinedHostFile { get { return Path.Combine(root,".swarm","joined-host.dat"); } }
         Process joinedWorker;
@@ -163,8 +163,8 @@ namespace SwarmDesktop
         {
             var access=Path.Combine(root,".swarm","access.json");
             if(!File.Exists(access))throw new InvalidOperationException(Ui.T(
-                "当前 Swarm 的本机服务还没准备好。如果托盘里还有旧版 Swarm，请先退出旧版，再打开当前版本。",
-                "This Swarm installation has not started its local service. Quit any older copy from the system tray, then reopen this one."));
+                "当前 MergeBees 的本机服务还没准备好。如果托盘里还有旧版 MergeBees，请先退出旧版，再打开当前版本。",
+                "This MergeBees installation has not started its local service. Quit any older copy from the system tray, then reopen this one."));
             var config = Data.Map(json.DeserializeObject(File.ReadAllText(access)));
             using (var request = new HttpRequestMessage(HttpMethod.Post, "http://127.0.0.1:4381" + path))
             {
@@ -388,8 +388,8 @@ namespace SwarmDesktop
             var cli=Path.Combine(root,"cli.mjs");
             if(!File.Exists(cli)||!File.Exists(Path.Combine(root,"lib","hub.mjs"))||
                 !File.Exists(Path.Combine(root,"demo","sample.mjs")))throw new InvalidOperationException(Ui.T(
-                "Swarm 安装文件不完整。请解压整个 ZIP，再从解压后的目录打开 Swarm.exe。",
-                "Swarm is missing files. Extract the entire ZIP, then open Swarm.exe from the extracted folder."));
+                "MergeBees 安装文件不完整。请解压整个 ZIP，再从解压后的目录打开 MergeBees.exe。",
+                "MergeBees is missing files. Extract the entire ZIP, then open MergeBees.exe from the extracted folder."));
             return cli;
         }
 
@@ -438,7 +438,7 @@ namespace SwarmDesktop
             if(git&&GitBinary()==null)await InstallWindowsPackage("Git.Git","Git");
             var remaining=MissingWindowsTools(git);
             if(remaining.Length>0)throw new InvalidOperationException(string.Join("、",remaining)+Ui.T(
-                " 安装后仍未识别。请重新打开 Swarm，再检查一次。"," could not be detected after setup. Reopen Swarm and try again."));
+                " 安装后仍未识别。请重新打开 MergeBees，再检查一次。"," could not be detected after setup. Reopen MergeBees and try again."));
         }
 
         static string WinGetBinary()
@@ -473,8 +473,8 @@ namespace SwarmDesktop
             var node=NodeBinary();
             if(node!=null)return node;
             throw new InvalidOperationException(Ui.T(
-                "这台电脑缺少 Node.js。请安装 Node.js 24 或更新版，再打开 Swarm。",
-                "Node.js is missing. Install Node.js 24 or later, then reopen Swarm."));
+                "这台电脑缺少 Node.js。请安装 Node.js 24 或更新版，再打开 MergeBees。",
+                "Node.js is missing. Install Node.js 24 or later, then reopen MergeBees."));
         }
 
         ProcessStartInfo NodeStart(string args,bool showWindow=false)
@@ -502,8 +502,8 @@ namespace SwarmDesktop
                 await Task.Delay(250);
             }
             throw new InvalidOperationException(Ui.T(
-                "Swarm 本机服务没有启动。请退出再重开，确认其它程序没有占用 4381 端口。",
-                "Swarm could not start its local service. Reopen Swarm and check that port 4381 is free."));
+                "MergeBees 本机服务没有启动。请退出再重开，确认其它程序没有占用 4381 端口。",
+                "MergeBees could not start its local service. Reopen MergeBees and check that port 4381 is free."));
         }
 
         string CodexRuntimeDir { get { return Path.Combine(root,".swarm","runtime"); } }
@@ -561,8 +561,8 @@ namespace SwarmDesktop
             var executable=CodexBinary();
             if(executable!=null)return executable;
             throw new InvalidOperationException(Ui.T(
-                "这台电脑还没有 Codex CLI。在 Swarm 里点「添加账号 → Codex」即可安装并登录。",
-                "Codex CLI is missing. In Swarm, choose Add account → Codex to install it and sign in."));
+                "这台电脑还没有 Codex CLI。在 MergeBees 里点「添加账号 → Codex」即可安装并登录。",
+                "Codex CLI is missing. In MergeBees, choose Add account → Codex to install it and sign in."));
         }
 
         internal async Task InstallCodex()
@@ -646,7 +646,7 @@ namespace SwarmDesktop
             var issued = await Admin("/api/worker-key", new { id = id });
             var folder = Path.Combine(state, "pairings");
             Directory.CreateDirectory(folder);
-            var path = Path.Combine(folder, "Swarm-" + id + ".zip");
+            var path = Path.Combine(folder, "MergeBees-" + id + ".zip");
             using (var stream = File.Create(path))
             using (var zip = new ZipArchive(stream, ZipArchiveMode.Create))
             {
