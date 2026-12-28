@@ -7,13 +7,20 @@
 
 If you keep switching Codex accounts when you hit a limit, bring them into Swarm. Give one account the API and the other the tests. They can work on the same project at the same time, each with its own quota. You can follow both from one window.
 
-<p align="center"><img width="550" alt="Swarm tracks parallel agents, a failed test, and a follow-up in the same task" src="https://github.com/user-attachments/assets/adbbdbc6-145e-4a29-bff9-89ab310b76a2"></p>
+<p align="center"><img width="550" alt="Two Codex accounts work at once on one PC, each with its own quota" src="https://github.com/user-attachments/assets/636af0fb-22e9-4d66-8b39-f2b02a8b6bcc"></p>
 
 Got a second PC? Open Swarm on both, connect with a code, and work on the same project. Follow the work and review commits from the host.
 
 <p align="center"><img width="550" alt="Two PCs connect with a code, work in parallel, and return commits to the host for review" src="https://github.com/user-attachments/assets/4734d6b6-3d3f-42d7-aa1c-d648cf596310"></p>
 
 Start from a Codex chat and pick who helps out. Use Codex, Claude Code, Cursor, TRAE, Antigravity, an API like DeepSeek, or a local Ollama model. Change of plan? Just say so in the same chat.
+
+<details>
+<summary>See a task run in the app</summary>
+
+<p align="center"><img width="550" alt="Swarm tracks parallel agents, a failed test, and a follow-up in the same task" src="https://github.com/user-attachments/assets/adbbdbc6-145e-4a29-bff9-89ab310b76a2"></p>
+
+</details>
 
 ## Download
 

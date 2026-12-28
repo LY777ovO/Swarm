@@ -1,8 +1,10 @@
 # Swarm 0.2.0
 
-Tired of switching Codex accounts every time one hits its limit? Add them to Swarm and work on the same project in parallel, each with its own quota. Got a second PC? Connect with a code and put it to work on the project too.
+Tired of switching Codex accounts every time one hits its limit? Add them to Swarm and work on the same project in parallel, each with its own quota.
 
-有几个 Codex 账号，还得额度一用完就来回切？加到 Swarm，一个改接口，一个补测试，各用各的额度。手边还有另一台电脑？用连接码加进来，也能一起做这个项目。
+<p align="center"><img width="550" alt="Two Codex accounts work at once on the same PC" src="https://github.com/user-attachments/assets/636af0fb-22e9-4d66-8b39-f2b02a8b6bcc"></p>
+
+手边还有另一台电脑？用连接码加进来，也能一起做这个项目。[连接指南](setup.md)
 
 [Windows connection guide](setup.md) · [macOS setup](macos.md)
 
@@ -22,6 +24,10 @@ Both modes used the same two work orders, gpt-5.6-luna at low reasoning, and the
 Both jobs finished after switching workspaces in the desktop app. New jobs still went to the account they were assigned to.
 
 ## 中文
+
+有几个 Codex 账号，还得额度一用完就来回切？把它们加进 Swarm，两边可以一起做同一个项目，各用各的额度。
+
+<p align="center"><img width="550" alt="同一台电脑上的两个 Codex 账号同时开工，各自显示剩余额度" src="https://github.com/user-attachments/assets/e2def5c9-688f-49ba-aea7-b9a1ecd50294"></p>
 
 <p align="center"><img width="550" alt="连接码配对、并行改代码、交回主机验收" src="https://github.com/user-attachments/assets/b098c9fc-bb1c-42fe-b90d-8b2136b99f29"></p>
 

@@ -7,13 +7,20 @@
 
 手上有好几个 Codex 账号，还得一个用完再切下一个？把它们都加到 Swarm，同一台电脑上就能一起做一个项目。一个改接口，一个补测试，各用各的额度，进度也在同一个窗口里看。
 
-<p align="center"><img width="550" alt="Swarm 并行派发任务、跟进测试结果并处理需求变更" src="https://github.com/user-attachments/assets/69555386-1fa5-4b7f-93c1-f5a2191f2fc8"></p>
+<p align="center"><img width="550" alt="同一台电脑上的两个 Codex 账号同时开工，各自显示剩余额度" src="https://github.com/user-attachments/assets/e2def5c9-688f-49ba-aea7-b9a1ecd50294"></p>
 
 手边还有一台电脑？两台都打开 Swarm，用连接码连上，就可以一起做同一个项目。各自改代码，回主机看结果。
 
 <p align="center"><img width="550" alt="双机协作示意：用连接码配对，两台电脑并行改代码，提交回主机验收" src="https://github.com/user-attachments/assets/b098c9fc-bb1c-42fe-b90d-8b2136b99f29"></p>
 
 从一条 Codex 对话开始，挑几个适合的帮手。Codex、Claude Code、Cursor、TRAE、Antigravity、DeepSeek API 和 Ollama 本地模型都可以加入。做到一半想改主意？回原来的对话说一声。
+
+<details>
+<summary>看看实际协作界面</summary>
+
+<p align="center"><img width="550" alt="Swarm 并行派发任务、跟进测试结果并处理需求变更" src="https://github.com/user-attachments/assets/69555386-1fa5-4b7f-93c1-f5a2191f2fc8"></p>
+
+</details>
 
 ## 下载开工
 
